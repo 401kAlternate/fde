@@ -27,3 +27,13 @@ Optional AI: set OPENAI_API_KEY and OPENAI_MODEL to an available chat-completion
 ## Evidence and limitations
 
 See docs/case-study.md and docs/runbook.md. Rule evaluation uses ten synthetic examples, not representative customer data. AI tests mock network responses; live provider accuracy and browser deployment are unverified. No authentication or production CRM integration. Local demo only.
+
+## REST API and Docker
+
+```sh
+python -m pip install -r requirements-api.txt
+export FDE_API_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/docs for interactive API documentation. Use the bearer token for protected endpoints. Docker: `docker build -t fde-api .` then `docker run --rm -p 127.0.0.1:8000:8000 -e FDE_API_TOKEN -v fde-data:/data fde-api`. The CRM adapter exports reviewed categories to a new local JSON file only. No live CRM connection. The API uses a shared token, not enterprise identity; do not expose it publicly without TLS and additional security controls.
