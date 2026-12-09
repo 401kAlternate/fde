@@ -1,0 +1,11 @@
+id,message,expected_category
+E1,Please refund my order,billing
+E2,I was charged twice,billing
+E3,Invoice question,billing
+E4,I cannot login,technical
+E5,The app crashes,technical
+E6,Password reset failed,technical
+E7,What are your hours?,general
+E8,Do you ship internationally?,general
+E9,Can I speak with someone?,general
+E10,My card was declined,billing
