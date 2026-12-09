@@ -1,0 +1,11 @@
+id,message,expected_category
+1,Refund requested,billing
+2,Invoice missing,billing
+3,Payment failed,billing
+4,Login error,technical
+5,Password reset,technical
+6,App crash,technical
+7,Opening hours,general
+8,Where are you located?,general
+9,Thank you,general
+10,Screen freezes,technical
