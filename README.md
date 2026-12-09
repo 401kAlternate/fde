@@ -37,3 +37,12 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000/docs for interactive API documentation. Use the bearer token for protected endpoints. Docker: `docker build -t fde-api .` then `docker run --rm -p 127.0.0.1:8000:8000 -e FDE_API_TOKEN -v fde-data:/data fde-api`. The CRM adapter exports reviewed categories to a new local JSON file only. No live CRM connection. The API uses a shared token, not enterprise identity; do not expose it publicly without TLS and additional security controls.
+
+## Evaluation and economics
+
+```sh
+python benchmark.py
+python economics.py --volume 3600 --baseline-seconds 60 --review-seconds 30 --hourly-cost 100 --monthly-api-cost 500
+```
+
+Optional paid AI comparison: `python benchmark.py --ai --allow-external` with configured credentials and synthetic data only. Reports include confusion matrix, accuracy, failures and latency. Economics inputs are hypothetical and in a consistent user-selected currency. See docs/pilot-protocol.md. No measured customer ROI or live model performance is claimed.
