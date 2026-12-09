@@ -2,7 +2,7 @@
 import os
 import streamlit as st
 from triage import tickets,metrics,review,ingest,CATEGORIES,evaluate
-from ai_classifier import classify_ai
+from reliability import suggest
 st.set_page_config(page_title="FDE Support Operations",layout="wide")
 st.title("Support Operations Lab")
 st.caption("Synthetic demo only. Human review required. No automatic CRM actions.")
@@ -28,5 +28,5 @@ st.write("Synthetic baseline:",evaluate("evaluation.csv"))
 message=st.text_area("Synthetic ticket for optional AI classification")
 consent=st.checkbox("I authorize sending this synthetic text to the configured AI provider")
 if st.button("Classify with AI",disabled=not consent or not message.strip()):
-    try: st.write("AI suggestion:",classify_ai(message))
+    try: st.write("Classification suggestion:",suggest(message))
     except Exception: st.error("AI request failed. Check model, credentials and connectivity.")
