@@ -19,5 +19,13 @@ jobs:
         run: |
           docker run -d --name fde-smoke -p 127.0.0.1:8000:8000 -e FDE_API_TOKEN=ci-test fde-api
           trap 'docker logs fde-smoke; docker rm -f fde-smoke' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/health
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail --max-time 2 http://127.0.0.1:8000/health; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v1/classify | python -c 'import json,sys; assert json.load(sys.stdin)["category"]=="billing"'
