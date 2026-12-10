@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: fde
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT
+    envVars:
+      - key: FDE_DB
+        value: /tmp/tickets.sqlite
