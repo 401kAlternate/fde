@@ -1,0 +1,13 @@
+concept_id,concept,evidence,status
+51,Rapid prototyping,dashboard.py,implemented
+62,Data ingestion,triage.py,implemented
+79,AI evaluation,benchmark.py,synthetic_only
+80,Human in the loop,triage.py,implemented
+81,API engineering,api.py,implemented
+84,Authentication,api.py,shared_token_only
+89,Integration failure handling,reliability.py,implemented
+92,Integration testing,tests/test_api.py,implemented
+103,Containerization,Dockerfile,build_verified_prior_revision
+104,Continuous integration,.github/workflows/ci.yml,configured
+110,Customer environment deployment,docs/pilot-protocol.md,pending
+137,Business impact measurement,economics.py,scenario_only

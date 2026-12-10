@@ -1,0 +1,31 @@
+name: Python CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-api.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python app.py evaluate evaluation.csv
+
+      - run: docker build -t fde-api .
+      - name: Container smoke test
+        run: |
+          docker run -d --name fde-smoke -p 127.0.0.1:8000:8000 -e FDE_API_TOKEN=ci-test fde-api
+          trap 'docker logs fde-smoke; docker rm -f fde-smoke' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail --max-time 2 http://127.0.0.1:8000/health; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v1/classify | python -c 'import json,sys; assert json.load(sys.stdin)["category"]=="billing"'

@@ -1,0 +1,3 @@
+# Reliability and recovery
+
+Proposed pilot SLOs (not measured): 99% successful local classification, p95 rule latency below 100 ms, 100% human approval before external routing. Optional AI requests retry once on transient failures, then fall back to deterministic rules. Each provider attempt may incur charges and has a 30-second network timeout; the fallback is not an overall deadline guarantee. Logs contain source, attempt count and latency, not ticket text. Configure logging collection before production. Monitor fallback rate, accuracy, API spend and review backlog. On degradation disable AI suggestions, retain rule workflow and investigate. No live availability claim.
