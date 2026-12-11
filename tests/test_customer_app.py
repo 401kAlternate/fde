@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -7,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 class CustomerAppTest(unittest.TestCase):
     def test_customer_journey(self):
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite")}):
-            app=AppTest.from_file("customer_app.py").run()
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
             self.assertFalse(app.exception)
             app.sidebar.radio[0].set_value("Customer intake").run()
             app.text_area[0].set_value("Please refund my payment")
