@@ -1,0 +1,55 @@
+"""Local end-to-end ticket lifecycle; notification delivery is external."""
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from triage import classify, CATEGORIES
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def connect(path):
+    c=sqlite3.connect(path,timeout=10)
+    c.row_factory=sqlite3.Row
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, message TEXT NOT NULL,
+    prediction TEXT NOT NULL, category TEXT, status TEXT NOT NULL,
+    resolution TEXT, created TEXT NOT NULL, resolved TEXT);
+    CREATE TABLE IF NOT EXISTS notification_outbox(case_id TEXT PRIMARY KEY,
+    body TEXT NOT NULL, created TEXT NOT NULL);
+    """)
+    return c
+
+def intake(path,key,message):
+    if not key.strip() or len(key)>120 or len(message)>10000:
+        raise ValueError("Invalid intake")
+    prediction,_=classify(message)
+    with closing(connect(path)) as c,c:
+        c.execute("INSERT INTO cases(id,message,prediction,status,created) VALUES(?,?,?,'pending',?)",(key,message,prediction,now()))
+    return get(path,key)
+
+def get(path,key):
+    with closing(connect(path)) as c:
+        row=c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone()
+        if row is None: raise ValueError("Unknown case")
+        return dict(row)
+
+def approve(path,key,category):
+    if category not in CATEGORIES: raise ValueError("Invalid category")
+    with closing(connect(path)) as c,c:
+        if c.execute("UPDATE cases SET category=?,status='routed' WHERE id=? AND status='pending'",(category,key)).rowcount!=1:
+            raise ValueError("Case not pending")
+    return get(path,key)
+
+def resolve(path,key,resolution):
+    if not resolution.strip() or len(resolution)>10000: raise ValueError("Invalid resolution")
+    with closing(connect(path)) as c,c:
+        stamp=now()
+        if c.execute("UPDATE cases SET resolution=?,status='resolved',resolved=? WHERE id=? AND status='routed'",(resolution,stamp,key)).rowcount!=1:
+            raise ValueError("Case not routed")
+        c.execute("INSERT INTO notification_outbox VALUES(?,?,?)",(key,resolution,stamp))
+    return get(path,key)
+
+def summary(path):
+    with closing(connect(path)) as c:
+        counts={r[0]:r[1] for r in c.execute("SELECT status,count(*) FROM cases GROUP BY status")}
+        return {"pending":counts.get("pending",0),"routed":counts.get("routed",0),"resolved":counts.get("resolved",0),"notifications_queued":c.execute("SELECT count(*) FROM notification_outbox").fetchone()[0]}
