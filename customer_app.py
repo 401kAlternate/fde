@@ -7,6 +7,23 @@ from triage import CATEGORIES
 def main():
     st.set_page_config(page_title="Relay | Support Operations",layout="wide")
     db=os.environ.get("FDE_DB","tickets.sqlite")
+    import secrets
+    password=os.environ.get("RELAY_OPERATOR_PASSWORD")
+    if password and not st.session_state.get("operator_authenticated"):
+        st.title("Relay — Operator sign in")
+        with st.form("signin"):
+            entered=st.text_input("Operator password",type="password")
+            if st.form_submit_button("Sign in"):
+                if secrets.compare_digest(entered.encode(),password.encode()):
+                    st.session_state["operator_authenticated"]=True
+                    st.rerun()
+                else: st.error("Invalid credentials")
+        return
+    if password and st.sidebar.button("Sign out"):
+        st.session_state.pop("operator_authenticated",None)
+        st.rerun()
+    if not password:
+        st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("FDE customer delivery lab")
     page=st.sidebar.radio("Workspace",["Overview","Customer intake","Review queue","Resolution desk","Notifications","Impact lab","Deployment & demo"])
