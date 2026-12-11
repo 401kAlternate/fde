@@ -1,35 +1,72 @@
-import os, sqlite3
+import os, sqlite3, uuid
+from contextlib import closing
 import streamlit as st
 import lifecycle as lc
 from triage import CATEGORIES
-st.set_page_config(page_title="Support Operations")
-st.title("Support Operations — local pilot")
+st.set_page_config(page_title="Relay | Support Operations",layout="wide")
 db=os.environ.get("FDE_DB","tickets.sqlite")
-st.caption("Single trusted operator. No public access or external notification delivery.")
-with st.form("intake"):
-    key=st.text_input("Ticket ID")
-    message=st.text_area("Customer request")
-    if st.form_submit_button("Submit ticket"):
-        try: st.write(lc.intake(db,key,message))
-        except (ValueError,sqlite3.IntegrityError) as e: st.error(str(e))
-with lc.connect(db) as c:
-    rows=[dict(r) for r in c.execute("SELECT * FROM cases ORDER BY created DESC")]
-for row in rows:
-    with st.expander(row["id"]+" — "+row["status"]):
-        st.write(row["message"])
-        st.write("Suggested category:",row["prediction"])
-        if row["status"]=="pending":
-            category=st.selectbox("Route to",CATEGORIES,index=CATEGORIES.index(row["prediction"]),key="cat"+row["id"])
-            if st.button("Approve routing",key="approve"+row["id"]):
-                lc.approve(db,row["id"],category); st.rerun()
-        elif row["status"]=="routed":
-            answer=st.text_area("Resolution",key="answer"+row["id"])
-            if st.button("Resolve",key="resolve"+row["id"]):
-                try: lc.resolve(db,row["id"],answer); st.rerun()
-                except ValueError as e: st.error(str(e))
-        else: st.write(row["resolution"])
-st.subheader("Outcomes")
-st.json(lc.summary(db))
-st.subheader("Notification outbox — manual delivery")
-with lc.connect(db) as c:
-    st.dataframe([dict(r) for r in c.execute("SELECT * FROM notification_outbox")])
+st.sidebar.title("Relay")
+st.sidebar.caption("FDE customer delivery lab")
+page=st.sidebar.radio("Workspace",["Overview","Customer intake","Review queue","Resolution desk","Notifications","Impact lab","Deployment & demo"])
+st.sidebar.caption("Local trusted operator • synthetic demo")
+def rows(sql):
+    with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
+def refresh(): st.rerun()
+def act(fn,*args):
+    try: fn(*args); refresh()
+    except (ValueError,sqlite3.Error) as e: st.error(str(e))
+s=lc.summary(db)
+st.title(page)
+if page=="Overview":
+    for col,(k,v) in zip(st.columns(4),s.items()): col.metric(k.replace("_"," ").title(),v)
+    st.subheader("Customer journey")
+    st.write("Intake → Review → Resolution → Notification outbox → Impact")
+    st.dataframe(rows("SELECT id,category,status,created,resolved FROM cases ORDER BY created DESC"),use_container_width=True)
+elif page=="Customer intake":
+    st.caption("Submit a request as a customer in this local demo.")
+    with st.form("intake",clear_on_submit=True):
+        message=st.text_area("Describe your issue")
+        if st.form_submit_button("Submit request"): act(lc.intake,db,uuid.uuid4().hex[:12],message)
+    st.dataframe(rows("SELECT id,message,status FROM cases ORDER BY created DESC"))
+elif page=="Review queue":
+    for r in rows("SELECT * FROM cases WHERE status='pending'"):
+        with st.container(border=True):
+            st.write(r["id"],r["message"])
+            st.caption("Rule suggestion: "+r["prediction"])
+            cat=st.selectbox("Assign category",CATEGORIES,index=CATEGORIES.index(r["prediction"]),key="cat"+r["id"])
+            if st.button("Approve and route",key="a"+r["id"]): act(lc.approve,db,r["id"],cat)
+    if not s["pending"]: st.info("No pending requests.")
+elif page=="Resolution desk":
+    for r in rows("SELECT * FROM cases WHERE status='routed'"):
+        with st.container(border=True):
+            st.write(r["category"],r["message"])
+            answer=st.text_area("Resolution",key="r"+r["id"])
+            if st.button("Resolve request",key="b"+r["id"]): act(lc.resolve,db,r["id"],answer)
+    if not s["routed"]: st.info("No routed requests.")
+    st.dataframe(rows("SELECT id,category,resolution,resolved FROM cases WHERE status='resolved'"))
+elif page=="Notifications":
+    st.warning("Outbox only: no external messages are sent.")
+    data=rows("SELECT * FROM notification_outbox")
+    st.dataframe(data)
+    import json
+    st.download_button("Export notification outbox",json.dumps(data,indent=2),"outbox.json","application/json")
+elif page=="Impact lab":
+    st.metric("Resolved cases",s["resolved"])
+    st.metric("Resolution rate",f"{100*s['resolved']/max(1,s['pending']+s['routed']+s['resolved']):.1f}%")
+    st.subheader("Scenario economics — assumptions, not measured savings")
+    volume=st.number_input("Monthly tickets",0,1000000,1000)
+    before=st.number_input("Manual minutes per ticket",0.0,120.0,5.0)
+    after=st.number_input("Assisted minutes per ticket",0.0,120.0,2.0)
+    rate=st.number_input("Hourly labor cost (INR)",0.0,100000.0,500.0)
+    cost=st.number_input("Monthly operating cost (INR)",0.0,10000000.0,1000.0)
+    st.metric("Estimated monthly net savings (INR)",f"{volume*(before-after)/60*rate-cost:,.0f}")
+elif page=="Deployment & demo":
+    st.write("Python • SQLite • Streamlit • human approval")
+    st.link_button("Verified baseline CI","https://github.com/401kAlternate/fde/actions/runs/48475213837")
+    st.caption("Baseline CI does not certify this new UI.")
+    if st.button("Load three synthetic demo tickets"):
+        for msg in ["Please refund my payment","Cannot login","Where is my order?"]:
+            lc.intake(db,uuid.uuid4().hex[:12],msg)
+        refresh()
+    st.write("Demo: load tickets, approve in Review queue, resolve in Resolution desk, export outbox, inspect Impact lab.")
+    st.warning("No customer authentication, external delivery or production hosting. Routing is by category, not individual assignment.")
