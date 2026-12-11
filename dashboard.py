@@ -1,1 +1,2 @@
-from customer_app import *
+from customer_app import main
+main()
