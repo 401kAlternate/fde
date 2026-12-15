@@ -109,9 +109,21 @@ def main():
         st.dataframe(data)
         st.caption("Manual scan; resolved cases remain visible as historical records.")
     elif page=="Notifications":
-        st.warning("Outbox only: no external messages are sent.")
+        st.caption("Operator-triggered webhook delivery; use synthetic data only.")
         data=rows("SELECT * FROM notification_outbox")
         st.dataframe(data)
+        import delivery
+        st.dataframe(delivery.receipts(db))
+        if os.environ.get("RELAY_WEBHOOK_URL") and password and data:
+            key=st.selectbox("Notification", [r["case_id"] for r in data])
+            consent=st.checkbox("Send this synthetic resolution to the configured webhook")
+            if st.button("Deliver or retry",disabled=not consent):
+                try:
+                    status=delivery.deliver(db,key)
+                    st.write("Delivery result: "+status)
+                    st.dataframe(delivery.receipts(db))
+                except ValueError as exc: st.error(str(exc))
+        else: st.info("Delivery requires configured HTTPS webhook and operator password.")
         import json
         st.download_button("Export notification outbox",json.dumps(data,indent=2),"outbox.json","application/json")
     elif page=="Impact lab":
@@ -143,7 +155,7 @@ def main():
                 lc.intake(db,uuid.uuid4().hex[:12],msg)
             refresh()
         st.write("Demo: load tickets, approve in Review queue, resolve in Resolution desk, export outbox, inspect Impact lab.")
-        st.warning("No customer authentication, external delivery or production hosting. Operator ownership is a label, not an authenticated individual account.")
+        st.warning("No individual customer authentication or verified production hosting. Webhook delivery requires configuration. Operator ownership is a label, not an authenticated individual account.")
 
 if __name__ == '__main__':
     main()
