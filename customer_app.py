@@ -52,6 +52,16 @@ def main():
             with st.container(border=True):
                 st.write(r["id"],r["message"])
                 st.caption("Rule suggestion: "+r["prediction"])
+                if os.environ.get("OPENAI_API_KEY"):
+                    consent=st.checkbox("Allow this ticket text to be sent to the configured AI provider",key="consent"+r["id"])
+                    if st.button("Generate AI suggestion",key="ai"+r["id"],disabled=not consent):
+                        from reliability import suggest
+                        result=suggest(r["message"])
+                        st.session_state["suggestion"+r["id"]]=result
+                        st.session_state["cat"+r["id"]]=result["category"]
+                    result=st.session_state.get("suggestion"+r["id"])
+                    if result:
+                        st.caption("Suggestion source: "+result["source"]+" | Human approval required")
                 cat=st.selectbox("Assign category",CATEGORIES,index=CATEGORIES.index(r["prediction"]),key="cat"+r["id"])
                 if st.button("Approve and route",key="a"+r["id"]): act(lc.approve,db,r["id"],cat)
         if not s["pending"]: st.info("No pending requests.")
