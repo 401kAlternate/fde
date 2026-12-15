@@ -17,6 +17,8 @@ def connect(path):
     CREATE TABLE IF NOT EXISTS notification_outbox(case_id TEXT PRIMARY KEY,
     body TEXT NOT NULL, created TEXT NOT NULL);
     """)
+    c.execute("CREATE TABLE IF NOT EXISTS assignments (case_id TEXT PRIMARY KEY, owner TEXT NOT NULL, assigned_at TEXT NOT NULL)")
+    c.commit()
     return c
 
 def intake(path,key,message):
@@ -33,11 +35,14 @@ def get(path,key):
         if row is None: raise ValueError("Unknown case")
         return dict(row)
 
-def approve(path,key,category):
+def approve(path,key,category,owner=None):
     if category not in CATEGORIES: raise ValueError("Invalid category")
     with closing(connect(path)) as c,c:
         if c.execute("UPDATE cases SET category=?,status='routed' WHERE id=? AND status='pending'",(category,key)).rowcount!=1:
             raise ValueError("Case not pending")
+        if owner is not None:
+            if not owner.strip() or len(owner)>120: raise ValueError("Invalid owner")
+            c.execute("INSERT INTO assignments VALUES(?,?,?)",(key,owner.strip(),now()))
     return get(path,key)
 
 def resolve(path,key,resolution):
