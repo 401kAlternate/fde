@@ -104,6 +104,16 @@ def main():
     elif page=="Impact lab":
         st.metric("Resolved cases",s["resolved"])
         st.metric("Resolution rate",f"{100*s['resolved']/max(1,s['pending']+s['routed']+s['resolved']):.1f}%")
+        from sla import measure
+        target=config["sla_hours"] if config else 24
+        metrics=measure(rows("SELECT created,resolved,status FROM cases"),target)
+        st.subheader(f"Resolution SLA — {target} hours")
+        cols=st.columns(4)
+        cols[0].metric("Met SLA",metrics["met"])
+        cols[1].metric("Missed SLA",metrics["missed"])
+        cols[2].metric("Overdue open cases",metrics["overdue"])
+        cols[3].metric("SLA attainment","N/A" if metrics["attainment"] is None else f"{metrics['attainment']:.1f}%")
+        st.caption("Current pilot target applied retrospectively to all cases.")
         st.subheader("Scenario economics — assumptions, not measured savings")
         volume=st.number_input("Monthly tickets",0,1000000,config["monthly_volume"] if config else 1000)
         before=st.number_input("Manual minutes per ticket",0.0,120.0,5.0)
