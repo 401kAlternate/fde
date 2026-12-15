@@ -85,12 +85,14 @@ def main():
                     if result:
                         st.caption("Suggestion source: "+result["source"]+" | Human approval required")
                 cat=st.selectbox("Assign category",CATEGORIES,index=CATEGORIES.index(r["prediction"]),key="cat"+r["id"])
-                if st.button("Approve and route",key="a"+r["id"]): act(lc.approve,db,r["id"],cat)
+                owner=st.text_input("Assigned operator",value=config["owner"] if config else "Demo operator",key="owner"+r["id"])
+                if st.button("Approve and route",key="a"+r["id"]): act(lc.approve,db,r["id"],cat,owner)
         if not s["pending"]: st.info("No pending requests.")
     elif page=="Resolution desk":
-        for r in rows("SELECT * FROM cases WHERE status='routed'"):
+        for r in rows("SELECT cases.*,assignments.owner FROM cases LEFT JOIN assignments ON cases.id=assignments.case_id WHERE status='routed'"):
             with st.container(border=True):
                 st.write(r["category"],r["message"])
+                st.caption("Assigned operator: "+(r["owner"] or "Unassigned legacy case"))
                 answer=st.text_area("Resolution",key="r"+r["id"])
                 if st.button("Resolve request",key="b"+r["id"]): act(lc.resolve,db,r["id"],answer)
         if not s["routed"]: st.info("No routed requests.")
@@ -130,7 +132,7 @@ def main():
                 lc.intake(db,uuid.uuid4().hex[:12],msg)
             refresh()
         st.write("Demo: load tickets, approve in Review queue, resolve in Resolution desk, export outbox, inspect Impact lab.")
-        st.warning("No customer authentication, external delivery or production hosting. Routing is by category, not individual assignment.")
+        st.warning("No customer authentication, external delivery or production hosting. Operator ownership is a label, not an authenticated individual account.")
 
 if __name__ == '__main__':
     main()
