@@ -6,11 +6,21 @@ from pydantic import BaseModel, Field
 from triage import tickets, metrics, review, classify
 app=FastAPI(title="FDE Support Operations API",version="0.3.0")
 bearer=HTTPBearer(auto_error=False)
-def authorize(credentials: HTTPAuthorizationCredentials=Depends(bearer)):
-    token=os.environ.get("FDE_API_TOKEN")
-    if not token: raise HTTPException(503,"API token not configured")
-    if not credentials or not secrets.compare_digest(credentials.credentials.encode(),token.encode()):
-        raise HTTPException(401,"Unauthorized")
+def require_scope(scope):
+    def check(credentials: HTTPAuthorizationCredentials=Depends(bearer)):
+        configured={"admin":os.environ.get("FDE_API_TOKEN"),"intake":os.environ.get("FDE_INTAKE_TOKEN"),"operator":os.environ.get("FDE_OPERATOR_TOKEN"),"report":os.environ.get("FDE_REPORT_TOKEN")}
+        if not any(configured.values()): raise HTTPException(503,"API tokens not configured")
+        if not credentials: raise HTTPException(401,"Unauthorized")
+        matches=[role for role,token in configured.items() if token and secrets.compare_digest(credentials.credentials.encode(),token.encode())]
+        if not matches: raise HTTPException(401,"Unauthorized")
+        if len(matches)!=1: raise HTTPException(503,"API token configuration conflict")
+        if matches[0] not in ("admin",scope): raise HTTPException(403,"Insufficient permission")
+    return check
+
+authorize=require_scope("admin")
+intake_access=require_scope("intake")
+operator_access=require_scope("operator")
+report_access=require_scope("report")
 def db(): return os.environ.get("FDE_DB","tickets.sqlite")
 class Ticket(BaseModel):
     message: str=Field(min_length=1,max_length=10000)
@@ -44,30 +54,30 @@ class Assignment(Review):
 class Resolution(BaseModel):
     resolution: str=Field(min_length=1,max_length=10000)
 
-@app.post("/v2/cases",status_code=201,dependencies=[Depends(authorize)])
+@app.post("/v2/cases",status_code=201,dependencies=[Depends(intake_access)])
 def create_case(body: Ticket):
     try: return lc.intake(db(),uuid.uuid4().hex[:12],body.message)
     except ValueError as exc: raise HTTPException(422,str(exc))
 
-@app.get("/v2/cases",dependencies=[Depends(authorize)])
+@app.get("/v2/cases",dependencies=[Depends(operator_access)])
 def list_cases():
     with closing(lc.connect(db())) as c:
         return [dict(r) for r in c.execute("SELECT cases.*,assignments.owner FROM cases LEFT JOIN assignments ON cases.id=assignments.case_id ORDER BY created DESC")]
 
-@app.get("/v2/cases/{key}",dependencies=[Depends(authorize)])
+@app.get("/v2/cases/{key}",dependencies=[Depends(operator_access)])
 def read_case(key: str):
     try: return lc.get(db(),key)
     except ValueError as exc: raise HTTPException(404,str(exc))
 
-@app.post("/v2/cases/{key}/approve",dependencies=[Depends(authorize)])
+@app.post("/v2/cases/{key}/approve",dependencies=[Depends(operator_access)])
 def approve_case(key: str,body: Assignment):
     try: return lc.approve(db(),key,body.category,body.owner)
     except ValueError as exc: raise HTTPException(409,str(exc))
 
-@app.post("/v2/cases/{key}/resolve",dependencies=[Depends(authorize)])
+@app.post("/v2/cases/{key}/resolve",dependencies=[Depends(operator_access)])
 def resolve_case(key: str,body: Resolution):
     try: return lc.resolve(db(),key,body.resolution)
     except ValueError as exc: raise HTTPException(409,str(exc))
 
-@app.get("/v2/metrics",dependencies=[Depends(authorize)])
+@app.get("/v2/metrics",dependencies=[Depends(report_access)])
 def lifecycle_metrics(): return lc.summary(db())
