@@ -26,7 +26,7 @@ def main():
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("FDE customer delivery lab")
-    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Notifications","Impact lab","Deployment & demo"])
+    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","Impact lab","Deployment & demo"])
     st.sidebar.caption("Local trusted operator • synthetic demo")
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
@@ -97,6 +97,17 @@ def main():
                 if st.button("Resolve request",key="b"+r["id"]): act(lc.resolve,db,r["id"],answer)
         if not s["routed"]: st.info("No routed requests.")
         st.dataframe(rows("SELECT id,category,resolution,resolved FROM cases WHERE status='resolved'"))
+    elif page=="Escalations":
+        import escalation
+        target=config["sla_hours"] if config else 24
+        st.caption(f"Scan open cases against the current {target}-hour target.")
+        if st.button("Scan overdue cases"):
+            count=escalation.scan(db,target)
+            st.success(f"{count} new escalations recorded.")
+        data=escalation.queue(db)
+        st.metric("Open escalations",sum(r["status"]!="resolved" for r in data))
+        st.dataframe(data)
+        st.caption("Manual scan; resolved cases remain visible as historical records.")
     elif page=="Notifications":
         st.warning("Outbox only: no external messages are sent.")
         data=rows("SELECT * FROM notification_outbox")
