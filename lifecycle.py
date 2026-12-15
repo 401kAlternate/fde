@@ -18,6 +18,7 @@ def connect(path):
     body TEXT NOT NULL, created TEXT NOT NULL);
     """)
     c.execute("CREATE TABLE IF NOT EXISTS assignments (case_id TEXT PRIMARY KEY, owner TEXT NOT NULL, assigned_at TEXT NOT NULL)")
+    c.execute("CREATE TABLE IF NOT EXISTS case_events (event_id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, action TEXT NOT NULL, recorded_at TEXT NOT NULL)")
     c.commit()
     return c
 
@@ -27,6 +28,7 @@ def intake(path,key,message):
     prediction,_=classify(message)
     with closing(connect(path)) as c,c:
         c.execute("INSERT INTO cases(id,message,prediction,status,created) VALUES(?,?,?,'pending',?)",(key,message,prediction,now()))
+        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",now()))
     return get(path,key)
 
 def get(path,key):
@@ -43,6 +45,7 @@ def approve(path,key,category,owner=None):
         if owner is not None:
             if not owner.strip() or len(owner)>120: raise ValueError("Invalid owner")
             c.execute("INSERT INTO assignments VALUES(?,?,?)",(key,owner.strip(),now()))
+        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"approved",now()))
     return get(path,key)
 
 def resolve(path,key,resolution):
@@ -52,6 +55,7 @@ def resolve(path,key,resolution):
         if c.execute("UPDATE cases SET resolution=?,status='resolved',resolved=? WHERE id=? AND status='routed'",(resolution,stamp,key)).rowcount!=1:
             raise ValueError("Case not routed")
         c.execute("INSERT INTO notification_outbox VALUES(?,?,?)",(key,resolution,stamp))
+        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"resolved",stamp))
     return get(path,key)
 
 def summary(path):
