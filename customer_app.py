@@ -26,7 +26,7 @@ def main():
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("FDE customer delivery lab")
-    page=st.sidebar.radio("Workspace",["Overview","Customer intake","Review queue","Resolution desk","Notifications","Impact lab","Deployment & demo"])
+    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Notifications","Impact lab","Deployment & demo"])
     st.sidebar.caption("Local trusted operator • synthetic demo")
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
@@ -35,12 +35,34 @@ def main():
         try: fn(*args); refresh()
         except (ValueError,sqlite3.Error) as e: st.error(str(e))
     s=lc.summary(db)
+    with closing(lc.connect(db)) as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS pilot_config (id INTEGER PRIMARY KEY CHECK(id=1), organization TEXT NOT NULL, owner TEXT NOT NULL, sla_hours INTEGER NOT NULL, monthly_volume INTEGER NOT NULL)")
+        config=conn.execute("SELECT * FROM pilot_config WHERE id=1").fetchone()
+        conn.commit()
+    if config:
+        st.sidebar.caption("Pilot: "+config["organization"])
     st.title(page)
     if page=="Overview":
         for col,(k,v) in zip(st.columns(4),s.items()): col.metric(k.replace("_"," ").title(),v)
         st.subheader("Customer journey")
         st.write("Intake → Review → Resolution → Notification outbox → Impact")
         st.dataframe(rows("SELECT id,category,status,created,resolved FROM cases ORDER BY created DESC"),use_container_width=True)
+    elif page=="Customer configuration":
+        st.caption("Configure a single-organization pilot. Use synthetic details in public demo mode.")
+        with st.form("pilot_config"):
+            organization=st.text_input("Organization",value=config["organization"] if config else "")
+            owner=st.text_input("Pilot owner",value=config["owner"] if config else "")
+            sla=st.number_input("Resolution target (hours)",1,720,config["sla_hours"] if config else 24)
+            volume=st.number_input("Expected monthly tickets",0,1000000,config["monthly_volume"] if config else 1000)
+            if st.form_submit_button("Save configuration"):
+                if not organization.strip() or not owner.strip():
+                    st.error("Organization and pilot owner are required.")
+                else:
+                    with closing(lc.connect(db)) as conn:
+                        conn.execute("INSERT INTO pilot_config VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET organization=excluded.organization,owner=excluded.owner,sla_hours=excluded.sla_hours,monthly_volume=excluded.monthly_volume",(organization.strip(),owner.strip(),sla,volume))
+                        conn.commit()
+                    st.rerun()
+        if config: st.success("Pilot configuration saved.")
     elif page=="Customer intake":
         st.caption("Submit a request as a customer in this local demo.")
         with st.form("intake",clear_on_submit=True):
@@ -83,7 +105,7 @@ def main():
         st.metric("Resolved cases",s["resolved"])
         st.metric("Resolution rate",f"{100*s['resolved']/max(1,s['pending']+s['routed']+s['resolved']):.1f}%")
         st.subheader("Scenario economics — assumptions, not measured savings")
-        volume=st.number_input("Monthly tickets",0,1000000,1000)
+        volume=st.number_input("Monthly tickets",0,1000000,config["monthly_volume"] if config else 1000)
         before=st.number_input("Manual minutes per ticket",0.0,120.0,5.0)
         after=st.number_input("Assisted minutes per ticket",0.0,120.0,2.0)
         rate=st.number_input("Hourly labor cost (INR)",0.0,100000.0,500.0)
