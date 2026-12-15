@@ -1,6 +1,34 @@
-# FDE Portfolio | Support Operations Lab
+# Relay | Forward Deployed Engineering Portfolio
 
-Customer-facing engineering demo: validated CSV ingestion, deterministic ticket routing, SQLite persistence, human review, audit history and optional AI classification. Synthetic data only.
+[![CI](https://github.com/401kAlternate/fde/actions/workflows/ci.yml/badge.svg)](https://github.com/401kAlternate/fde/actions/workflows/ci.yml)
+
+**Customer problem:** Support teams need accountable ticket routing, timely resolution and evidence of operational impact.
+
+Relay is a synthetic customer pilot demonstrating discovery-to-delivery engineering, not a production SaaS product.
+
+## Start here
+
+- [15-minute interview demonstration](docs/interview-demo.md)
+- [Customer case study](docs/case-study.md)
+- [Pilot measurement protocol](docs/pilot-protocol.md)
+- [Operational runbook](docs/runbook.md)
+- [Recruiter brief](docs/recruiter-brief.md)
+
+## Application journey
+
+Configure pilot → Submit request → Classify → Human approval → Assign operator → Resolve → Queue notification → Measure SLA and economics.
+
+The Streamlit workspace includes eight screens, persistent SQLite configuration and case ownership, optional shared-password access, consent-gated AI suggestions with rule fallback, and measured SLA metrics. External notification delivery and individual identity management are not implemented.
+
+## Architecture
+
+Browser → Streamlit dashboard.py → customer_app.py → lifecycle.py → SQLite.
+Optional AI: reliability.py → ai_classifier.py → configured model provider.
+The legacy CLI and REST API demonstrate separate ticket storage; they are not yet unified with the browser lifecycle.
+
+## Evidence
+
+[Passing assignment release CI](https://github.com/401kAlternate/fde/actions/runs/49495267038). Check the latest workflow for the revision being demonstrated. Live Render acceptance and real customer outcomes are not independently verified.
 
 ## Quick start
 
@@ -26,7 +54,7 @@ Optional AI: set OPENAI_API_KEY and OPENAI_MODEL to an available chat-completion
 
 ## Evidence and limitations
 
-See docs/case-study.md and docs/runbook.md. Rule evaluation uses ten synthetic examples, not representative customer data. AI tests mock network responses; live provider accuracy and browser deployment are unverified. No authentication or production CRM integration. Local demo only.
+See docs/case-study.md and docs/runbook.md. Rule evaluation uses ten synthetic examples, not representative customer data. AI tests mock network responses; live provider accuracy and browser deployment are unverified. Optional shared-password UI gate; no individual identity or production CRM integration. Synthetic demo only.
 
 ## REST API and Docker
 
