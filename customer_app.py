@@ -26,7 +26,7 @@ def main():
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("FDE customer delivery lab")
-    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Impact lab","Deployment & demo"])
+    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Audit trail","Impact lab","Deployment & demo"])
     st.sidebar.caption("Local trusted operator • synthetic demo")
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
@@ -143,6 +143,9 @@ def main():
                 except Exception:
                     st.error("CRM synchronization failed; verify endpoint and retry.")
         else: st.info("Requires unsynchronized cases, operator password and configured CRM endpoint.")
+    elif page=="Audit trail":
+        st.caption("Transactional lifecycle events recorded after this feature was installed; not a tamper-proof security log.")
+        st.dataframe(rows("SELECT * FROM case_events ORDER BY event_id DESC"))
     elif page=="Impact lab":
         st.metric("Resolved cases",s["resolved"])
         st.metric("Resolution rate",f"{100*s['resolved']/max(1,s['pending']+s['routed']+s['resolved']):.1f}%")
