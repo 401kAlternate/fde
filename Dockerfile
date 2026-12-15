@@ -2,7 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt && useradd --create-home appuser && mkdir /data && chown appuser /data
-COPY api.py triage.py app.py crm_adapter.py sample.csv evaluation.csv ./
+COPY api.py lifecycle.py triage.py app.py crm_adapter.py sample.csv evaluation.csv ./
 USER appuser
 ENV FDE_DB=/data/tickets.sqlite
 EXPOSE 8000
