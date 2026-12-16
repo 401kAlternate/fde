@@ -31,8 +31,8 @@ def main():
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
     def refresh(): st.rerun()
-    def act(fn,*args):
-        try: fn(*args); refresh()
+    def act(fn,*args,**kwargs):
+        try: fn(*args,**kwargs); refresh()
         except (ValueError,sqlite3.Error) as e: st.error(str(e))
     s=lc.summary(db)
     with closing(lc.connect(db)) as conn:
@@ -114,14 +114,36 @@ def main():
         st.dataframe(data)
         import delivery
         st.dataframe(delivery.receipts(db))
+        if "delivery_result" in st.session_state:
+            st.write("Delivery result: "+st.session_state.pop("delivery_result"))
+        uncertain=delivery.unresolved(db)
+        if uncertain:
+            st.warning("Uncertain delivery: retry is blocked until the receiver is checked.")
+            st.dataframe(uncertain)
+            if password:
+                case_id,attempt,prior=st.selectbox("Attempt to reconcile",
+                    [(r["case_id"],r["attempt"],r["status"]) for r in uncertain],
+                    format_func=lambda r: f"{r[0]} / attempt {r[1]} / {r[2]}")
+                with st.form(f"reconcile:{case_id}:{attempt}:{prior}"):
+                    outcome=st.radio("Verified receiver outcome",["received","not_received"])
+                    evidence=st.text_input("Non-sensitive receiver verification reference",max_chars=256)
+                    confirmed=st.checkbox("I verified the receiver record and confirmed the previous sender is stopped")
+                    if st.form_submit_button("Record verified outcome"):
+                        act(delivery.reconcile,db,case_id,attempt,prior,outcome,evidence,sender_stopped=confirmed)
+            else:
+                st.info("Reconciliation requires the operator password.")
+        history=delivery.reconciliation_history(db)
+        if history:
+            st.subheader("Reconciliation history")
+            st.dataframe(history)
         if os.environ.get("RELAY_WEBHOOK_URL") and password and data:
             key=st.selectbox("Notification", [r["case_id"] for r in data])
             consent=st.checkbox("Send this synthetic resolution to the configured webhook")
             if st.button("Deliver or retry",disabled=not consent):
                 try:
                     status=delivery.deliver(db,key)
-                    st.write("Delivery result: "+status)
-                    st.dataframe(delivery.receipts(db))
+                    st.session_state["delivery_result"]=status
+                    st.rerun()
                 except ValueError as exc: st.error(str(exc))
         else: st.info("Delivery requires configured HTTPS webhook and operator password.")
         import json

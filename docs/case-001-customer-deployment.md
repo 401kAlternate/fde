@@ -13,7 +13,7 @@ CI https://github.com/401kAlternate/fde/actions/runs/49529990930 : 29 tests pass
 10,000 * (5-2)/60 = 500 hours/month; at INR 500/hour gross INR 250,000; assumed operating cost INR 25,000; net INR 225,000/month. Capacity value, not realized cash savings.
 
 ## Acceptance decision
-GO for controlled synthetic demonstration. NO-GO for production customer rollout: classification target not met, representative data absent, live integration and Render not verified, individual identity and tenant isolation absent, interrupted delivery recovery incomplete, adoption and savings unmeasured.
+GO for controlled synthetic demonstration. NO-GO for production customer rollout: classification target not met, representative data absent, live integration and Render not verified, individual identity and tenant isolation absent, interrupted delivery recovery not validated against a live receiver, adoption and savings unmeasured.
 
 ## Next field experiment
 Recruit a consenting support lead; collect de-identified representative labeled cases, freeze holdout and acceptance thresholds before tuning, measure paired manual and assisted handling times, review errors and security, validate staging CRM/webhook receipts and restart persistence. Sponsor signs off before production. No real sponsor recruited.
