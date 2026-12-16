@@ -5,7 +5,7 @@ concept_id,concept,evidence,status
 80,Human in the loop,triage.py,implemented
 81,API engineering,api.py,implemented
 84,Authentication,api.py,shared_token_only
-89,Integration failure handling,reliability.py,implemented
+89,Integration failure handling,reliability.py; delivery.py; tests/test_delivery.py,synthetic_only
 92,Integration testing,tests/test_api.py,implemented
 103,Containerization,Dockerfile,build_verified_prior_revision
 104,Continuous integration,.github/workflows/ci.yml,configured
