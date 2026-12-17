@@ -1,0 +1,61 @@
+id,message,expected_category
+B01,Please refund the duplicate purchase,billing
+B02,My invoice has an incorrect address,billing
+B03,I was charged twice this morning,billing
+B04,Cancel my subscription and stop future charges,billing
+B05,My payment went through but the receipt is missing,billing
+B06,Why is there a billing adjustment on my account?,billing
+B07,Refund the amount for the cancelled service,billing
+B08,Can I change my payment method?,billing
+B09,The invoice total includes an extra fee,billing
+B10,I dispute this charge on my statement,billing
+B11,My credit card was declined at checkout,billing
+B12,The amount was debited from my bank twice,billing
+B13,Can you send a receipt for last month's purchase?,billing
+B14,Where is the money for the returned product?,billing
+B15,I need to update our company tax details on the bill,billing
+B16,The price at checkout differs from the quoted total,billing
+B17,Please reverse the automatic renewal,billing
+B18,The voucher did not reduce the amount due,billing
+B19,I paid for premium but was billed again,billing
+B20,The payment screen shows an error after taking my money,billing
+T01,I cannot login to my dashboard,technical
+T02,The app crashes when I open settings,technical
+T03,My password reset link expired,technical
+T04,An error appears when exporting contacts,technical
+T05,The upload failed three times,technical
+T06,There is a bug in the search filters,technical
+T07,The app crashes after the latest update,technical
+T08,I receive an error when saving my profile,technical
+T09,My login code is not arriving,technical
+T10,The password field won't accept my new password,technical
+T11,The loading spinner never stops on the home page,technical
+T12,The app freezes whenever I attach a file,technical
+T13,The search bar returns a blank page,technical
+T14,Images do not display on my device,technical
+T15,The sync process stops at ninety percent,technical
+T16,I cannot access the account after enabling two factor authentication,technical
+T17,Clicking submit does nothing,technical
+T18,The report download button is greyed out,technical
+T19,The recorded timestamps are out of order,technical
+T20,The invoice PDF viewer crashes when opened,technical
+G01,What are your office hours on Saturday?,general
+G02,Do you ship to smaller towns?,general
+G03,Where can I find the product warranty?,general
+G04,Can I arrange a demonstration next week?,general
+G05,Please update my mailing address,general
+G06,What documents do I need to register?,general
+G07,Can I speak to your support team?,general
+G08,Do you have a physical store?,general
+G09,Where is my parcel currently?,general
+G10,How long does standard delivery take?,general
+G11,Please send your product brochure,general
+G12,Can I change the date of my appointment?,general
+G13,Do you offer training for new customers?,general
+G14,Where can I read the terms of service?,general
+G15,How can I request an accessibility accommodation?,general
+G16,Does your product support Spanish?,general
+G17,Who is my account manager?,general
+G18,Do you have a guide to the new features?,general
+G19,What is the process for closing my feedback request?,general
+G20,Where can I read the policy for subscription cancellation?,general

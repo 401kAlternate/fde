@@ -26,7 +26,7 @@ def main():
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("FDE customer delivery lab")
-    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Audit trail","Impact lab","Deployment & demo"])
+    page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Audit trail","AI quality","Impact lab","Deployment & demo"])
     st.sidebar.caption("Local trusted operator • synthetic demo")
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
@@ -74,19 +74,29 @@ def main():
             with st.container(border=True):
                 st.write(r["id"],r["message"])
                 st.caption("Rule suggestion: "+r["prediction"])
-                if os.environ.get("OPENAI_API_KEY"):
+                import decision_provenance as provenance
+                if password and os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL"):
                     consent=st.checkbox("Allow this ticket text to be sent to the configured AI provider",key="consent"+r["id"])
                     if st.button("Generate AI suggestion",key="ai"+r["id"],disabled=not consent):
-                        from reliability import suggest
-                        result=suggest(r["message"])
-                        st.session_state["suggestion"+r["id"]]=result
-                        st.session_state["cat"+r["id"]]=result["category"]
-                    result=st.session_state.get("suggestion"+r["id"])
-                    if result:
-                        st.caption("Suggestion source: "+result["source"]+" | Human approval required")
+                        try:
+                            result=provenance.generate(db,r["id"],consent=consent)
+                            st.session_state["review_suggestion"+r["id"]]=result["suggestion_id"]
+                            st.session_state["cat"+r["id"]]=result["category"]
+                        except (ValueError,sqlite3.Error):
+                            st.error("Suggestion unavailable; use the rule and manual review.")
+                stored=provenance.suggestions(db,r["id"])
+                chosen=None
+                if stored:
+                    by_id={x["suggestion_id"]:x for x in stored}
+                    chosen=st.selectbox("Suggestion considered during review",[None]+list(by_id),
+                        key="review_suggestion"+r["id"],
+                        format_func=lambda v: "Rule/manual only" if v is None else
+                            f"#{v}: {by_id[v]['category']} ({by_id[v]['source']})")
+                    st.caption("Selection links the evidence to your decision; category still requires human approval.")
                 cat=st.selectbox("Assign category",CATEGORIES,index=CATEGORIES.index(r["prediction"]),key="cat"+r["id"])
                 owner=st.text_input("Assigned operator",value=config["owner"] if config else "Demo operator",key="owner"+r["id"])
-                if st.button("Approve and route",key="a"+r["id"]): act(lc.approve,db,r["id"],cat,owner)
+                if st.button("Approve and route",key="a"+r["id"]):
+                    act(lc.approve,db,r["id"],cat,owner,suggestion_id=chosen)
         if not s["pending"]: st.info("No pending requests.")
     elif page=="Resolution desk":
         for r in rows("SELECT cases.*,assignments.owner FROM cases LEFT JOIN assignments ON cases.id=assignments.case_id WHERE status='routed'"):
@@ -168,6 +178,32 @@ def main():
     elif page=="Audit trail":
         st.caption("Transactional lifecycle events recorded after this feature was installed; not a tamper-proof security log.")
         st.dataframe(rows("SELECT * FROM case_events ORDER BY event_id DESC"))
+    elif page=="AI quality":
+        import evaluation_lab
+        import decision_provenance as provenance
+        report=evaluation_lab.baseline_report()
+        st.caption("Frozen synthetic rule evaluation; not live-LLM or customer accuracy.")
+        cols=st.columns(3)
+        cols[0].metric("Rule accuracy",f"{report['accuracy']:.1%}")
+        cols[1].metric("Macro F1",f"{report['macro_f1']:.3f}")
+        cols[2].metric("Labeled examples",report["samples"])
+        if report["gate"]["passed"]:
+            st.success("Synthetic quality gate passed; customer validation still required.")
+        else:
+            st.warning("Quality gate NOT MET: target 95% accuracy and 90% recall per category.")
+        st.subheader("Category metrics")
+        st.dataframe([{"category":k,**v} for k,v in report["per_class"].items()])
+        st.subheader("Confusion matrix — actual rows, predicted columns")
+        st.dataframe([{"actual":k,**v} for k,v in report["confusion_matrix"].items()])
+        st.subheader("Misclassified example IDs")
+        st.dataframe(report["errors"])
+        st.caption("Fixture SHA-256: "+report["sha256"])
+        st.subheader("Human-review provenance")
+        metrics=provenance.metrics(db)
+        st.write(metrics)
+        st.caption("Agreement with human review is not ground-truth accuracy; unlinked reviews are excluded from AI agreement.")
+        st.dataframe(provenance.suggestions(db))
+        st.dataframe(provenance.decisions(db))
     elif page=="Impact lab":
         st.metric("Resolved cases",s["resolved"])
         st.metric("Resolution rate",f"{100*s['resolved']/max(1,s['pending']+s['routed']+s['resolved']):.1f}%")

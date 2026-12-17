@@ -1,10 +1,10 @@
 # Relay interview release
 
 ## Demonstration (15 minutes)
-Configure synthetic pilot; load three cases; approve and assign; resolve; inspect escalation, notification, CRM and audit workspaces; explain SLA and scenario economics. External integrations require trusted configured endpoints and operator consent. Never use real customer data in public demo.
+Configure synthetic pilot; load three cases; approve and assign; resolve; inspect escalation, notification, CRM, audit and AI quality workspaces; explain SLA and scenario economics. External integrations require trusted configured endpoints and operator consent. Never use real customer data in public demo.
 
 ## Deployment acceptance
-On Render use start command streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT. Set operator password securely; use persistent storage for FDE_DB where available. Verify deployed commit, restart persistence, all eleven screens, and record screenshots and errors. Separate API service does not share SQLite automatically. Live acceptance remains unverified.
+On Render use start command streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT. Set operator password securely; use persistent storage for FDE_DB where available. Verify deployed commit, restart persistence, all twelve screens, and record screenshots and errors. Separate API service does not share SQLite automatically. Live acceptance remains unverified.
 
 ## Technical defense
 - Why SQLite? Low-complexity single-operator pilot; migrate to PostgreSQL for concurrent multi-tenant production.

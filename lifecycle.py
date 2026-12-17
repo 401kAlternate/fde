@@ -19,6 +19,15 @@ def connect(path):
     """)
     c.execute("CREATE TABLE IF NOT EXISTS assignments (case_id TEXT PRIMARY KEY, owner TEXT NOT NULL, assigned_at TEXT NOT NULL)")
     c.execute("CREATE TABLE IF NOT EXISTS case_events (event_id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, action TEXT NOT NULL, recorded_at TEXT NOT NULL)")
+    c.execute("""CREATE TABLE IF NOT EXISTS ai_suggestions (
+        suggestion_id INTEGER PRIMARY KEY, case_id TEXT NOT NULL,
+        category TEXT NOT NULL, source TEXT NOT NULL,
+        configured_model TEXT NOT NULL, attempts INTEGER NOT NULL,
+        latency_ms REAL NOT NULL, recorded_at TEXT NOT NULL)""")
+    c.execute("""CREATE INDEX IF NOT EXISTS ai_suggestions_case ON ai_suggestions(case_id,suggestion_id)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS review_decisions (
+        case_id TEXT PRIMARY KEY, rule_prediction TEXT NOT NULL,
+        suggestion_id INTEGER, reviewed_category TEXT NOT NULL, recorded_at TEXT NOT NULL)""")
     c.commit()
     return c
 
@@ -37,15 +46,25 @@ def get(path,key):
         if row is None: raise ValueError("Unknown case")
         return dict(row)
 
-def approve(path,key,category,owner=None):
+def approve(path,key,category,owner=None,*,suggestion_id=None):
     if category not in CATEGORIES: raise ValueError("Invalid category")
     with closing(connect(path)) as c,c:
+        c.execute("BEGIN IMMEDIATE")
+        case=c.execute("SELECT prediction,status FROM cases WHERE id=?",(key,)).fetchone()
+        if case is None or case["status"]!="pending":
+            raise ValueError("Case not pending")
+        if suggestion_id is not None and c.execute(
+            "SELECT 1 FROM ai_suggestions WHERE suggestion_id=? AND case_id=?",
+            (suggestion_id,key)).fetchone() is None:
+            raise ValueError("Suggestion does not belong to this case")
         if c.execute("UPDATE cases SET category=?,status='routed' WHERE id=? AND status='pending'",(category,key)).rowcount!=1:
             raise ValueError("Case not pending")
         if owner is not None:
             if not owner.strip() or len(owner)>120: raise ValueError("Invalid owner")
             c.execute("INSERT INTO assignments VALUES(?,?,?)",(key,owner.strip(),now()))
-        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"approved",now()))
+        stamp=now()
+        c.execute("INSERT INTO review_decisions VALUES(?,?,?,?,?)",(key,case["prediction"],suggestion_id,category,stamp))
+        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"approved",stamp))
     return get(path,key)
 
 def resolve(path,key,resolution):
