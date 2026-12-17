@@ -69,3 +69,33 @@ class CustomerAppTest(unittest.TestCase):
             self.assertEqual(delivery.unresolved(db),[])
             self.assertEqual(delivery.receipts(db)[0]["status"],"accepted")
             self.assertEqual(len(delivery.reconciliation_history(db)),1)
+
+    def test_ai_provenance_and_quality_workspace(self):
+        import lifecycle as lc
+        import decision_provenance as provenance
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite"),"RELAY_OPERATOR_PASSWORD":"test-secret","OPENAI_API_KEY":"fake-key","OPENAI_MODEL":"synthetic-model"}):
+            db=os.environ["FDE_DB"]
+            lc.intake(db,"ai-case","refund")
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+            app.text_input[0].set_value("test-secret")
+            app.button[0].click().run()
+            app.sidebar.radio[0].set_value("Review queue").run()
+            button=lambda label: next(b for b in app.button if b.label==label)
+            self.assertTrue(button("Generate AI suggestion").disabled)
+            with patch("reliability.suggest",return_value={"category":"technical","source":"ai","attempts":1,"requires_review":True}) as provider:
+                app.checkbox[0].check().run()
+                button("Generate AI suggestion").click().run()
+                provider.assert_called_once()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(provenance.suggestions(db,"ai-case")),1)
+            self.assertEqual(lc.get(db,"ai-case")["status"],"pending")
+            next(x for x in app.selectbox if x.label=="Assign category").set_value("billing")
+            button("Approve and route").click().run()
+            self.assertFalse(app.exception)
+            decision=provenance.decisions(db)[0]
+            self.assertIsNotNone(decision["suggestion_id"])
+            self.assertEqual((decision["suggested_category"],decision["reviewed_category"]),("technical","billing"))
+            app.sidebar.radio[0].set_value("AI quality").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("Quality gate NOT MET" in w.value for w in app.warning))
+            self.assertTrue(any(m.label=="Rule accuracy" and m.value=="66.7%" for m in app.metric))

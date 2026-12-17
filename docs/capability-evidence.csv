@@ -1,7 +1,7 @@
 concept_id,concept,evidence,status
 51,Rapid prototyping,dashboard.py,implemented
 62,Data ingestion,triage.py,implemented
-79,AI evaluation,benchmark.py,synthetic_only
+79,AI evaluation,evaluation_lab.py; fixtures/synthetic_holdout_v1.csv,synthetic_only
 80,Human in the loop,triage.py,implemented
 81,API engineering,api.py,implemented
 84,Authentication,api.py,shared_token_only

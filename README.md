@@ -12,14 +12,15 @@ This is an AI-assisted engineering portfolio and synthetic customer engagement, 
 - [Pilot measurement protocol](docs/pilot-protocol.md)
 - [Operational runbook](docs/runbook.md)
 - [Notification failure recovery and reconciliation](docs/reliability.md)
+- [AI quality evaluation and human-review provenance](docs/ai-quality.md)
 
 ## Verified evidence
-[CI run 49529990930](https://github.com/401kAlternate/fde/actions/runs/49529990930): 29 tests passed, three-case synthetic acceptance journey and Docker API smoke passed. Serial local SQLite benchmark: 100 cases in 0.363 seconds, median 3.22 ms, p95 5.44 ms. Excludes network, AI and human handling. Rule baseline 9/10 synthetic examples, below proposed 95% target.
+[CI run 49529990930](https://github.com/401kAlternate/fde/actions/runs/49529990930): 29 tests passed, three-case synthetic acceptance journey and Docker API smoke passed. Serial local SQLite benchmark: 100 cases in 0.363 seconds, median 3.22 ms, p95 5.44 ms. Excludes network, AI and human handling. Original rule baseline 9/10 synthetic examples. On the new frozen 60-case synthetic challenge, the unchanged rules score 40/60 (66.7%), macro F1 0.667; the proposed quality gate is NOT MET. This is not a representative customer or live-model evaluation.
 
 ## Workflow
 Configure → Intake → Human review → Assign → Escalate if overdue → Resolve → Notification delivery → CRM reconciliation → Audit → Impact.
 
-Eleven Streamlit workspaces. FastAPI v2 shares the lifecycle schema with the browser when configured to use the same database. Legacy v1 remains separate. SQLite is a single-organization pilot choice; separate cloud services do not automatically share storage.
+Twelve Streamlit workspaces, including AI quality. FastAPI v2 shares the lifecycle schema with the browser when configured to use the same database. Legacy v1 remains separate. SQLite is a single-organization pilot choice; separate cloud services do not automatically share storage.
 
 ## Run locally
 Python 3.12 recommended.
@@ -27,13 +28,14 @@ Python 3.12 recommended.
 python -m pip install -r requirements.txt -r requirements-api.txt
 python -m unittest discover -s tests -v
 python pilot_benchmark.py --cases 100
+python evaluation_lab.py
 python -m streamlit run dashboard.py --server.address 127.0.0.1
 ```
 
 API: set FDE_API_TOKEN securely and run python -m uvicorn api:app --host 127.0.0.1 --port 8000. Open /docs. Optional separate FDE_INTAKE_TOKEN, FDE_OPERATOR_TOKEN and FDE_REPORT_TOKEN provide scoped access. Docker: docker build -t fde-api . and docker run --rm -p 127.0.0.1:8000:8000 -e FDE_API_TOKEN -v fde-data:/data fde-api.
 
 ## Configuration
-FDE_DB selects SQLite path. RELAY_OPERATOR_PASSWORD enables shared browser access gate. OPENAI_API_KEY and OPENAI_MODEL enable consent-gated optional AI suggestions. RELAY_WEBHOOK_URL and RELAY_CRM_URL select trusted HTTPS endpoints; RELAY_CRM_TOKEN is optional. Never commit secrets. Use synthetic data only. External delivery is manual; receiving systems must honor idempotency keys. Ambiguous and interrupted attempts block retries until operator-verified reconciliation; known-safe retries are bounded to three attempts. Live endpoints have not been verified.
+FDE_DB selects SQLite path. RELAY_OPERATOR_PASSWORD enables shared browser access gate. OPENAI_API_KEY and OPENAI_MODEL enable consent-gated optional AI suggestions for signed-in operators. RELAY_WEBHOOK_URL and RELAY_CRM_URL select trusted HTTPS endpoints; RELAY_CRM_TOKEN is optional. Never commit secrets. Use synthetic data only. External delivery is manual; receiving systems must honor idempotency keys. Ambiguous and interrupted attempts block retries until operator-verified reconciliation; known-safe retries are bounded to three attempts. Live endpoints have not been verified.
 
 ## Acceptance decision
 GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer pilot, live integration and Render verification, individual identity, tenant isolation and verification of recovery against a live receiver remain outstanding. Scenario economics are not measured savings.
