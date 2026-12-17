@@ -7,6 +7,7 @@ Configure synthetic pilot; load three cases; approve and assign; resolve; inspec
 On Render use start command streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT. Set operator password securely; use persistent storage for FDE_DB where available. Verify deployed commit, restart persistence, all twelve screens, and record screenshots and errors. Separate API service does not share SQLite automatically. Live acceptance remains unverified.
 
 ## Technical defense
+- Why shadow mode? The separately trained offline candidate improves on synthetic challenges but misses the quality gate. Keep the incumbent default and preserve human approval while gathering customer evidence.
 - Why SQLite? Low-complexity single-operator pilot; migrate to PostgreSQL for concurrent multi-tenant production.
 - Why human review? Classification errors can misroute customer issues.
 - Why transactional outbox? Resolution and notification creation commit together; external delivery is separate.

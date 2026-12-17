@@ -69,6 +69,13 @@ def read_case(key: str):
     try: return lc.get(db(),key)
     except ValueError as exc: raise HTTPException(404,str(exc))
 
+@app.get("/v2/cases/{key}/shadow",dependencies=[Depends(operator_access)])
+def read_shadow(key: str):
+    rows=lc.shadow_predictions(db(),key)
+    if not rows:
+        raise HTTPException(404,"No shadow prediction")
+    return rows[0]
+
 @app.post("/v2/cases/{key}/approve",dependencies=[Depends(operator_access)])
 def approve_case(key: str,body: Assignment):
     try: return lc.approve(db(),key,body.category,body.owner)

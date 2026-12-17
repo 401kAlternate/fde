@@ -15,6 +15,7 @@ class CustomerAppTest(unittest.TestCase):
             app.button[0].click().run()
             self.assertFalse(app.exception)
             app.sidebar.radio[0].set_value("Review queue").run()
+            self.assertTrue(any("Shadow candidate:" in c.value for c in app.caption))
             app.button[0].click().run()
             self.assertFalse(app.exception)
             app.sidebar.radio[0].set_value("Resolution desk").run()
@@ -23,7 +24,7 @@ class CustomerAppTest(unittest.TestCase):
             self.assertFalse(app.exception)
             import lifecycle
             self.assertEqual(lifecycle.summary(os.environ["FDE_DB"])["resolved"],1)
-            for page in ["Notifications","Impact lab","Deployment & demo","Overview"]:
+            for page in ["Notifications","AI quality","Impact lab","Deployment & demo","Overview"]:
                 app.sidebar.radio[0].set_value(page).run()
                 self.assertFalse(app.exception)
 

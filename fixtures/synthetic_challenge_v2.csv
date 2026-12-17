@@ -1,0 +1,46 @@
+id,message,expected_category
+V2B01,The amount on my bank statement is not what I agreed to,billing
+V2B02,A deduction appeared after I ended the contract,billing
+V2B03,How do I get back the money for an unused ticket?,billing
+V2B04,We received two receipts for one order,billing
+V2B05,The quoted service cost was lower than the amount paid,billing
+V2B06,Could you supply a tax-compliant sales document?,billing
+V2B07,Please amend the expiry date of the stored credit card,billing
+V2B08,The promotional coupon did not affect the final total,billing
+V2B09,The recurring fee increased without notice,billing
+V2B10,Our finance team needs a credit memo for the returned stock,billing
+V2B11,The transaction says rejected even though funds left my wallet,billing
+V2B12,The purchase was made without my approval,billing
+V2B13,Why did my refund include only half the original purchase value?,billing
+V2B14,I need an invoice for the extra seats,billing
+V2B15,A monthly renewal payment was taken after cancellation,billing
+V2T01,Every time I press confirm the interface disappears,technical
+V2T02,The client cannot load after installing the newest version,technical
+V2T03,A spreadsheet attachment never finishes importing,technical
+V2T04,The screen is stuck spinning for an hour,technical
+V2T05,I have not received the one-time sign-in code,technical
+V2T06,The results list is empty even with matching records,technical
+V2T07,The report link opens a white screen instead of a document,technical
+V2T08,My profile changes are gone after refreshing,technical
+V2T09,The message indicator shows unread even after opening it,technical
+V2T10,I have been locked out since switching to my new handset,technical
+V2T11,The calendar widget puts events on the wrong date,technical
+V2T12,The audio control stops responding after I change tabs,technical
+V2T13,A validation error prevents me from completing registration,technical
+V2T14,The mobile app closes whenever I turn on the location setting,technical
+V2T15,The invoice viewer displays garbled text on my computer,technical
+V2G01,What is the estimated arrival date for my shipment?,general
+V2G02,Can you put me in touch with the onboarding specialist?,general
+V2G03,Do you support Portuguese-speaking customers?,general
+V2G04,Is your showroom open on public holidays?,general
+V2G05,Please send details of the training webinar,general
+V2G06,I'd like to move tomorrow's appointment to Friday,general
+V2G07,Can your team provide a printed product information sheet?,general
+V2G08,Where should we send comments about the service?,general
+V2G09,Are there different colors for this product line?,general
+V2G10,Could I get a demonstration for our procurement team?,general
+V2G11,What is your procedure for replacing a damaged item?,general
+V2G12,Which regions are covered by your courier?,general
+V2G13,Is there a user manual for beginners?,general
+V2G14,How do I add a secondary delivery contact?,general
+V2G15,Where is the policy for transferring ownership of an account?,general
