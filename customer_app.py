@@ -74,6 +74,13 @@ def main():
             with st.container(border=True):
                 st.write(r["id"],r["message"])
                 st.caption("Rule suggestion: "+r["prediction"])
+                shadow=lc.shadow_predictions(db,r["id"])
+                if shadow:
+                    v=shadow[0]
+                    if v["category"] is None:
+                        st.caption("Shadow candidate unavailable; incumbent unchanged.")
+                    else:
+                        st.caption(f"Shadow candidate: {v['category']} | {v['attention'].replace('_',' ')} | {v['model_version']} — advisory only")
                 import decision_provenance as provenance
                 if password and os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL"):
                     consent=st.checkbox("Allow this ticket text to be sent to the configured AI provider",key="consent"+r["id"])
@@ -198,6 +205,31 @@ def main():
         st.subheader("Misclassified example IDs")
         st.dataframe(report["errors"])
         st.caption("Fixture SHA-256: "+report["sha256"])
+        st.subheader("Candidate comparison — shadow mode")
+        from shadow_evaluation import compare
+        try:
+            comparison=compare()
+            decision_rows=[]
+            for name,values in comparison["datasets"].items():
+                old,new=values["incumbent"],values["candidate"]
+                decision_rows.append({"dataset":name,"samples":old["samples"],
+                    "incumbent accuracy":round(old["accuracy"]*100,1),
+                    "candidate accuracy":round(new["accuracy"]*100,1),
+                    "candidate macro F1":round(new["macro_f1"],3),
+                    "candidate gate": "PASS" if new["gate"]["passed"] else "NOT MET"})
+            st.dataframe(decision_rows)
+            st.caption("Synthetic comparisons; the candidate never replaces the incumbent automatically.")
+        except (OSError,ValueError):
+            st.error("Candidate evaluation unavailable; check fixture integrity.")
+        st.subheader("Persisted shadow predictions")
+        shadows=lc.shadow_predictions(db)
+        reviewed=[r for r in shadows if r["category"] is not None and r["reviewed_category"] is not None]
+        st.metric("Reviewed shadow cases",len(reviewed))
+        if reviewed:
+            st.write({"incumbent_review_agreement":sum(x["incumbent_prediction"]==x["reviewed_category"] for x in reviewed)/len(reviewed),
+                      "candidate_review_agreement":sum(x["category"]==x["reviewed_category"] for x in reviewed)/len(reviewed)})
+        st.caption("Agreement is not ground-truth accuracy. Scores are similarities, not calibrated probabilities.")
+        st.dataframe(shadows)
         st.subheader("Human-review provenance")
         metrics=provenance.metrics(db)
         st.write(metrics)

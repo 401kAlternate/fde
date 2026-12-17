@@ -1,5 +1,7 @@
 """Local end-to-end ticket lifecycle; notification delivery is external."""
 import sqlite3
+import logging
+import candidate_classifier as candidate
 from contextlib import closing
 from datetime import datetime, timezone
 from triage import classify, CATEGORIES
@@ -28,6 +30,9 @@ def connect(path):
     c.execute("""CREATE TABLE IF NOT EXISTS review_decisions (
         case_id TEXT PRIMARY KEY, rule_prediction TEXT NOT NULL,
         suggestion_id INTEGER, reviewed_category TEXT NOT NULL, recorded_at TEXT NOT NULL)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS shadow_predictions (
+        case_id TEXT PRIMARY KEY, model_version TEXT NOT NULL, category TEXT,
+        margin REAL, attention TEXT NOT NULL, recorded_at TEXT NOT NULL)""")
     c.commit()
     return c
 
@@ -35,9 +40,18 @@ def intake(path,key,message):
     if not key.strip() or len(key)>120 or len(message)>10000:
         raise ValueError("Invalid intake")
     prediction,_=classify(message)
+    try:
+        shadow=candidate.predict(message)
+        metadata=(shadow["version"],shadow["category"],shadow["margin"],shadow["attention"])
+    except Exception:
+        # The experimental model must never break the incumbent intake path.
+        logging.getLogger("fde.shadow").warning("Shadow prediction unavailable")
+        metadata=(candidate.VERSION,None,None,"unavailable")
     with closing(connect(path)) as c,c:
         c.execute("INSERT INTO cases(id,message,prediction,status,created) VALUES(?,?,?,'pending',?)",(key,message,prediction,now()))
-        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",now()))
+        stamp=now()
+        c.execute("INSERT INTO shadow_predictions VALUES(?,?,?,?,?,?)",(key,*metadata,stamp))
+        c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",stamp))
     return get(path,key)
 
 def get(path,key):
@@ -81,3 +95,14 @@ def summary(path):
     with closing(connect(path)) as c:
         counts={r[0]:r[1] for r in c.execute("SELECT status,count(*) FROM cases GROUP BY status")}
         return {"pending":counts.get("pending",0),"routed":counts.get("routed",0),"resolved":counts.get("resolved",0),"notifications_queued":c.execute("SELECT count(*) FROM notification_outbox").fetchone()[0]}
+
+
+def shadow_predictions(path,key=None):
+    """Return shadow evidence, optionally scoped to one case."""
+    with closing(connect(path)) as c:
+        sql="""SELECT s.*,cases.prediction AS incumbent_prediction,
+            cases.category AS reviewed_category FROM shadow_predictions s
+            JOIN cases ON s.case_id=cases.id"""
+        if key is not None:
+            return [dict(r) for r in c.execute(sql+" WHERE s.case_id=?",(key,))]
+        return [dict(r) for r in c.execute(sql+" ORDER BY s.recorded_at DESC")]

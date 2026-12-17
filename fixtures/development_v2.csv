@@ -1,0 +1,91 @@
+id,message,expected_category
+DB01,The debit on our bank account looks wrong,billing
+DB02,A credit card transaction was refused,billing
+DB03,Can you return the funds already collected?,billing
+DB04,Your receipt shows the wrong amount,billing
+DB05,I need proof of purchase for our accounts team,billing
+DB06,The checkout price has an unexpected surcharge,billing
+DB07,Reimburse the returned merchandise,billing
+DB08,We need a copy of the tax bill,billing
+DB09,My direct debit was taken too early,billing
+DB10,Please stop the recurring subscription fee,billing
+DB11,I was billed for a plan I never selected,billing
+DB12,The voucher was not applied to the total,billing
+DB13,Could you issue a credit note?,billing
+DB14,My account balance is incorrect,billing
+DB15,The amount charged differs from our agreement,billing
+DB16,I accidentally paid for two seats,billing
+DB17,How can I settle the outstanding invoice?,billing
+DB18,My bank reversed the transaction,billing
+DB19,I need to change the card used for renewal,billing
+DB20,Please refund the unused service,billing
+DB21,The automatic renewal debited my account,billing
+DB22,You collected money for the cancelled booking,billing
+DB23,Our company VAT number is missing from the receipt,billing
+DB24,I cannot reconcile the monthly statement,billing
+DB25,The fee is higher than the advertised price,billing
+DB26,My payment is pending despite the deduction,billing
+DB27,The card expiry date needs updating,billing
+DB28,I am disputing an unauthorized purchase,billing
+DB29,The discount code did not lower the charge,billing
+DB30,We were charged for the free trial,billing
+DT01,The screen stays white when I open the portal,technical
+DT02,The software becomes unresponsive after saving,technical
+DT03,I cannot sign in with my credentials,technical
+DT04,The export file is corrupted,technical
+DT05,The search tool does not return results,technical
+DT06,The verification code never reached my phone,technical
+DT07,My browser keeps redirecting to the sign-in page,technical
+DT08,The upload stops halfway through,technical
+DT09,The download button does not respond,technical
+DT10,The page gets stuck on loading,technical
+DT11,I get a server error when submitting the form,technical
+DT12,Notifications have stopped arriving on my device,technical
+DT13,The application freezes at startup,technical
+DT14,The display flickers after the upgrade,technical
+DT15,The settings disappear each time I save them,technical
+DT16,The desktop client closes unexpectedly,technical
+DT17,The password reset token is invalid,technical
+DT18,The integration sync is stuck,technical
+DT19,I cannot open the attachment,technical
+DT20,The dashboard charts are blank,technical
+DT21,The app has a bug in the date picker,technical
+DT22,An import failed with a database error,technical
+DT23,The camera permission prompt repeats endlessly,technical
+DT24,The PDF viewer will not render a document,technical
+DT25,I cannot authenticate after changing phones,technical
+DT26,The website is not loading in my browser,technical
+DT27,The report date filter does not work,technical
+DT28,I keep losing my session when I refresh,technical
+DT29,The mobile version crashes immediately,technical
+DT30,The form will not accept valid input,technical
+DG01,Where can I view your shipping policy?,general
+DG02,May I schedule a product introduction?,general
+DG03,What are the store opening times?,general
+DG04,Do you offer weekend support?,general
+DG05,Please update the contact person for our account,general
+DG06,How do I arrange a return pickup?,general
+DG07,Is the product available in another language?,general
+DG08,Can you send the catalog?,general
+DG09,What is the warranty duration?,general
+DG10,Who should attend the onboarding workshop?,general
+DG11,Do you deliver to rural areas?,general
+DG12,Where is the nearest branch?,general
+DG13,What are the steps to register a business account?,general
+DG14,Can you confirm my order tracking number?,general
+DG15,How can I speak with a representative?,general
+DG16,I would like to reschedule the consultation,general
+DG17,What is included in the service package?,general
+DG18,Can you explain the cancellation policy?,general
+DG19,Where do I submit a feature request?,general
+DG20,Are there instructions for new users?,general
+DG21,How long does it take to dispatch an order?,general
+DG22,Can I give feedback on the packaging?,general
+DG23,Please tell me how to change the delivery address,general
+DG24,Do you have a community forum?,general
+DG25,Is there a guide to accessibility features?,general
+DG26,What sizes are currently in stock?,general
+DG27,How do I contact my account manager?,general
+DG28,Could you share your privacy policy?,general
+DG29,When does the next training session start?,general
+DG30,I want to know which countries you serve,general

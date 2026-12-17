@@ -15,6 +15,8 @@ jobs:
       - run: python app.py evaluate evaluation.csv
       - name: Report frozen synthetic quality gate
         run: python evaluation_lab.py
+      - name: Compare shadow candidate to incumbent
+        run: python shadow_evaluation.py
       - run: python pilot_benchmark.py --cases 100
 
       - run: docker build -t fde-api .
@@ -34,6 +36,7 @@ jobs:
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v1/classify | python -c 'import json,sys; assert json.load(sys.stdin)["category"]=="billing"'
           set -o pipefail
           key=$(curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v2/cases | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' "http://127.0.0.1:8000/v2/cases/$key/shadow" | python -c 'import json,sys; x=json.load(sys.stdin); assert x["model_version"]=="tfidf-centroid-v2.0" and x["category"] is not None'
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"category":"billing","owner":"CI operator"}' "http://127.0.0.1:8000/v2/cases/$key/approve"
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"resolution":"Synthetic resolution"}' "http://127.0.0.1:8000/v2/cases/$key/resolve"
           curl --fail -H 'Authorization: Bearer ci-test' http://127.0.0.1:8000/v2/metrics | python -c 'import json,sys; x=json.load(sys.stdin); assert x["resolved"]==1 and x["notifications_queued"]==1'
