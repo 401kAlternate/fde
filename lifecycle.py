@@ -9,32 +9,8 @@ from triage import classify, CATEGORIES
 def now():
     return datetime.now(timezone.utc).isoformat()
 
-def connect(path):
-    c=sqlite3.connect(path,timeout=10)
-    c.row_factory=sqlite3.Row
-    c.executescript("""
-    CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, message TEXT NOT NULL,
-    prediction TEXT NOT NULL, category TEXT, status TEXT NOT NULL,
-    resolution TEXT, created TEXT NOT NULL, resolved TEXT);
-    CREATE TABLE IF NOT EXISTS notification_outbox(case_id TEXT PRIMARY KEY,
-    body TEXT NOT NULL, created TEXT NOT NULL);
-    """)
-    c.execute("CREATE TABLE IF NOT EXISTS assignments (case_id TEXT PRIMARY KEY, owner TEXT NOT NULL, assigned_at TEXT NOT NULL)")
-    c.execute("CREATE TABLE IF NOT EXISTS case_events (event_id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, action TEXT NOT NULL, recorded_at TEXT NOT NULL)")
-    c.execute("""CREATE TABLE IF NOT EXISTS ai_suggestions (
-        suggestion_id INTEGER PRIMARY KEY, case_id TEXT NOT NULL,
-        category TEXT NOT NULL, source TEXT NOT NULL,
-        configured_model TEXT NOT NULL, attempts INTEGER NOT NULL,
-        latency_ms REAL NOT NULL, recorded_at TEXT NOT NULL)""")
-    c.execute("""CREATE INDEX IF NOT EXISTS ai_suggestions_case ON ai_suggestions(case_id,suggestion_id)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS review_decisions (
-        case_id TEXT PRIMARY KEY, rule_prediction TEXT NOT NULL,
-        suggestion_id INTEGER, reviewed_category TEXT NOT NULL, recorded_at TEXT NOT NULL)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS shadow_predictions (
-        case_id TEXT PRIMARY KEY, model_version TEXT NOT NULL, category TEXT,
-        margin REAL, attention TEXT NOT NULL, recorded_at TEXT NOT NULL)""")
-    c.commit()
-    return c
+# Core schema is migrated once per database, not recreated on every request.
+from storage import connect
 
 def intake(path,key,message):
     if not key.strip() or len(key)>120 or len(message)>10000:
@@ -52,7 +28,8 @@ def intake(path,key,message):
         stamp=now()
         c.execute("INSERT INTO shadow_predictions VALUES(?,?,?,?,?,?)",(key,*metadata,stamp))
         c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",stamp))
-    return get(path,key)
+        result=dict(c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone())
+    return result
 
 def get(path,key):
     with closing(connect(path)) as c:
@@ -79,7 +56,8 @@ def approve(path,key,category,owner=None,*,suggestion_id=None):
         stamp=now()
         c.execute("INSERT INTO review_decisions VALUES(?,?,?,?,?)",(key,case["prediction"],suggestion_id,category,stamp))
         c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"approved",stamp))
-    return get(path,key)
+        result=dict(c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone())
+    return result
 
 def resolve(path,key,resolution):
     if not resolution.strip() or len(resolution)>10000: raise ValueError("Invalid resolution")
@@ -89,10 +67,12 @@ def resolve(path,key,resolution):
             raise ValueError("Case not routed")
         c.execute("INSERT INTO notification_outbox VALUES(?,?,?)",(key,resolution,stamp))
         c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"resolved",stamp))
-    return get(path,key)
+        result=dict(c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone())
+    return result
 
 def summary(path):
-    with closing(connect(path)) as c:
+    with closing(connect(path)) as c,c:
+        c.execute("BEGIN")
         counts={r[0]:r[1] for r in c.execute("SELECT status,count(*) FROM cases GROUP BY status")}
         return {"pending":counts.get("pending",0),"routed":counts.get("routed",0),"resolved":counts.get("resolved",0),"notifications_queued":c.execute("SELECT count(*) FROM notification_outbox").fetchone()[0]}
 

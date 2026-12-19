@@ -260,6 +260,22 @@ def main():
         st.write("Python • SQLite • Streamlit • human approval")
         st.link_button("Verified baseline CI","https://github.com/401kAlternate/fde/actions/runs/48475213837")
         st.caption("Baseline CI does not certify this new UI.")
+        st.subheader("Capacity benchmark — recorded local HTTP test")
+        from pathlib import Path
+        import json
+        snapshot=Path(__file__).resolve().parent/"docs"/"benchmarks"/"2026-12-19-after-10000.json"
+        if snapshot.exists():
+            report=json.loads(snapshot.read_text(encoding="utf-8"))
+            cols=st.columns(4)
+            cols[0].metric("Resolved synthetic cases",report["acknowledged_resolutions"])
+            cols[1].metric("Concurrent clients",report["concurrent_clients"])
+            cols[2].metric("HTTP p95",f"{report['request_p95_ms']:.1f} ms")
+            cols[3].metric("Lost acknowledged resolutions",report["integrity"]["lost_acknowledged_resolutions"])
+            st.write("Local benchmark gate:", "PASS" if report["gate_passed"] else "NOT MET")
+            st.caption(report["scope"]+". This is a saved result, not live hosting capacity.")
+            st.download_button("Download benchmark evidence",snapshot.read_text(encoding="utf-8"),"capacity-benchmark.json","application/json")
+        else:
+            st.info("No full benchmark snapshot packaged with this version.")
         if st.button("Load three synthetic demo tickets"):
             for msg in ["Please refund my payment","Cannot login","Where is my order?"]:
                 lc.intake(db,uuid.uuid4().hex[:12],msg)

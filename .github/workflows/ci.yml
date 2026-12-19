@@ -18,6 +18,8 @@ jobs:
       - name: Compare shadow candidate to incumbent
         run: python shadow_evaluation.py
       - run: python pilot_benchmark.py --cases 100
+      - name: Concurrent lifecycle HTTP smoke test
+        run: python concurrent_benchmark.py --cases 100 --clients 10 --require-pass
 
       - run: docker build -t fde-api .
       - name: Container smoke test

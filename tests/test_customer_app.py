@@ -27,6 +27,8 @@ class CustomerAppTest(unittest.TestCase):
             for page in ["Notifications","AI quality","Impact lab","Deployment & demo","Overview"]:
                 app.sidebar.radio[0].set_value(page).run()
                 self.assertFalse(app.exception)
+                if page=="Deployment & demo":
+                    self.assertTrue(any(m.label=="Resolved synthetic cases" for m in app.metric))
 
     def test_operator_gate(self):
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite"),"RELAY_OPERATOR_PASSWORD":"test-secret"}):
