@@ -102,3 +102,21 @@ class CustomerAppTest(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertTrue(any("Quality gate NOT MET" in w.value for w in app.warning))
             self.assertTrue(any(m.label=="Rule accuracy" and m.value=="66.7%" for m in app.metric))
+
+
+    def test_async_shadow_job_workspace(self):
+        import lifecycle as lc
+        import shadow_worker
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite"),"RELAY_SHADOW_ASYNC":"1","RELAY_OPERATOR_PASSWORD":""}):
+            db=os.environ["FDE_DB"]
+            lc.intake(db,"job","refund")
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+            app.sidebar.radio[0].set_value("Review queue").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("Background shadow job: queued" in c.value for c in app.caption))
+            self.assertEqual(shadow_worker.run_once(db),"succeeded")
+            app.run()
+            self.assertTrue(any("Shadow candidate:" in c.value for c in app.caption))
+            app.sidebar.radio[0].set_value("AI quality").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("Durable background queue" in h.value for h in app.subheader))

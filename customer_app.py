@@ -75,6 +75,11 @@ def main():
                 st.write(r["id"],r["message"])
                 st.caption("Rule suggestion: "+r["prediction"])
                 shadow=lc.shadow_predictions(db,r["id"])
+                if not shadow:
+                    import job_queue
+                    jobs=job_queue.records(db,r["id"])
+                    if jobs:
+                        st.caption(f"Background shadow job: {jobs[0]['status']} ({jobs[0]['attempts']}/3 attempts); rule/manual review is still available.")
                 if shadow:
                     v=shadow[0]
                     if v["category"] is None:
@@ -221,6 +226,11 @@ def main():
             st.caption("Synthetic comparisons; the candidate never replaces the incumbent automatically.")
         except (OSError,ValueError):
             st.error("Candidate evaluation unavailable; check fixture integrity.")
+        st.subheader("Durable background queue")
+        import job_queue
+        st.write(job_queue.summary(db))
+        st.caption("Optional same-host worker; queued/running/dead jobs do not block manual review. Never dispatches external notifications.")
+        st.dataframe(job_queue.records(db))
         st.subheader("Persisted shadow predictions")
         shadows=lc.shadow_predictions(db)
         reviewed=[r for r in shadows if r["category"] is not None and r["reviewed_category"] is not None]

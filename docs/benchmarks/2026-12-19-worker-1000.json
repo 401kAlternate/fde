@@ -1,0 +1,43 @@
+{
+  "cases": 1000,
+  "worker_processes": 4,
+  "enqueue_seconds": 0.28890061199996353,
+  "drain_seconds": 0.970048577,
+  "jobs_per_second": 1030.8762094086346,
+  "job_summary": {
+    "queued": 0,
+    "running": 0,
+    "succeeded": 1000,
+    "dead": 0
+  },
+  "worker_results": [
+    {
+      "succeeded": 209,
+      "idle": 1
+    },
+    {
+      "succeeded": 330,
+      "idle": 1
+    },
+    {
+      "succeeded": 235,
+      "idle": 1
+    },
+    {
+      "succeeded": 226,
+      "idle": 1
+    }
+  ],
+  "total_attempts": 1000,
+  "predictions": 1000,
+  "pending_human_review": 1000,
+  "sqlite_integrity": "ok",
+  "gate_passed": true,
+  "environment": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "logical_cpus": 9,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "scope": "separate local worker processes, fresh SQLite database, synthetic offline shadow inference; no network or external side effects"
+}

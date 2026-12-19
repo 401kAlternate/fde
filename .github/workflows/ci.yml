@@ -18,6 +18,8 @@ jobs:
       - name: Compare shadow candidate to incumbent
         run: python shadow_evaluation.py
       - run: python pilot_benchmark.py --cases 100
+      - name: Multi-process background worker smoke test
+        run: python worker_benchmark.py --cases 100 --workers 4
       - name: Concurrent lifecycle HTTP smoke test
         run: python concurrent_benchmark.py --cases 100 --clients 10 --require-pass
 
@@ -42,3 +44,8 @@ jobs:
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"category":"billing","owner":"CI operator"}' "http://127.0.0.1:8000/v2/cases/$key/approve"
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"resolution":"Synthetic resolution"}' "http://127.0.0.1:8000/v2/cases/$key/resolve"
           curl --fail -H 'Authorization: Bearer ci-test' http://127.0.0.1:8000/v2/metrics | python -c 'import json,sys; x=json.load(sys.stdin); assert x["resolved"]==1 and x["notifications_queued"]==1'
+          docker exec fde-smoke python -c 'import os,lifecycle; lifecycle.intake(os.environ["FDE_DB"],"worker-smoke","refund",async_shadow=True)'
+          curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' http://127.0.0.1:8000/v2/cases/worker-smoke/shadow-job | python -c 'import json,sys; assert json.load(sys.stdin)["status"]=="queued"'
+          docker exec fde-smoke python shadow_worker.py --once
+          curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' http://127.0.0.1:8000/v2/cases/worker-smoke/shadow | python -c 'import json,sys; assert json.load(sys.stdin)["category"] is not None'
+          curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' http://127.0.0.1:8000/v2/cases/worker-smoke/shadow-job | python -c 'import json,sys; assert json.load(sys.stdin)["status"]=="succeeded"'

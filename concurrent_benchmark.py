@@ -63,7 +63,7 @@ def run(cases=1000,clients=20):
         # Prepare the empty database outside the timed workload.
         with closing(lc.connect(db)): pass
         with socket.socket() as sock, patch.dict(os.environ,{"FDE_DB":db,"FDE_API_TOKEN":token,
-                "FDE_INTAKE_TOKEN":"","FDE_OPERATOR_TOKEN":"","FDE_REPORT_TOKEN":""}):
+                "FDE_INTAKE_TOKEN":"","FDE_OPERATOR_TOKEN":"","FDE_REPORT_TOKEN":"","RELAY_SHADOW_ASYNC":"0"}):
             sock.bind(("127.0.0.1",0))
             sock.listen(128)
             address=f"http://127.0.0.1:{sock.getsockname()[1]}"

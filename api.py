@@ -45,6 +45,7 @@ def submit_review(ticket_id: str,body: Review):
 
 # V2 uses the same lifecycle and database as the browser workspace.
 import lifecycle as lc
+import job_queue
 import uuid, sqlite3
 from contextlib import closing
 
@@ -75,6 +76,17 @@ def read_shadow(key: str):
     if not rows:
         raise HTTPException(404,"No shadow prediction")
     return rows[0]
+
+@app.get("/v2/cases/{key}/shadow-job",dependencies=[Depends(operator_access)])
+def shadow_job(key: str):
+    rows=job_queue.records(db(),key)
+    if not rows:
+        raise HTTPException(404,"No asynchronous shadow job")
+    return rows[0]
+
+@app.get("/v2/jobs/shadow",dependencies=[Depends(report_access)])
+def shadow_job_summary():
+    return job_queue.summary(db())
 
 @app.post("/v2/cases/{key}/approve",dependencies=[Depends(operator_access)])
 def approve_case(key: str,body: Assignment):
