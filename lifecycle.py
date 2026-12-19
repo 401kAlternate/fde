@@ -1,6 +1,8 @@
 """Local end-to-end ticket lifecycle; notification delivery is external."""
 import sqlite3
 import logging
+import os
+import job_queue
 import candidate_classifier as candidate
 from contextlib import closing
 from datetime import datetime, timezone
@@ -12,21 +14,27 @@ def now():
 # Core schema is migrated once per database, not recreated on every request.
 from storage import connect
 
-def intake(path,key,message):
+def intake(path,key,message,*,async_shadow=None):
     if not key.strip() or len(key)>120 or len(message)>10000:
         raise ValueError("Invalid intake")
     prediction,_=classify(message)
-    try:
-        shadow=candidate.predict(message)
-        metadata=(shadow["version"],shadow["category"],shadow["margin"],shadow["attention"])
-    except Exception:
-        # The experimental model must never break the incumbent intake path.
-        logging.getLogger("fde.shadow").warning("Shadow prediction unavailable")
-        metadata=(candidate.VERSION,None,None,"unavailable")
+    if async_shadow is None:
+        async_shadow=os.environ.get("RELAY_SHADOW_ASYNC")=="1"
+    if not async_shadow:
+        try:
+            shadow=candidate.predict(message)
+            metadata=(shadow["version"],shadow["category"],shadow["margin"],shadow["attention"])
+        except Exception:
+            # The experimental model must never break the incumbent intake path.
+            logging.getLogger("fde.shadow").warning("Shadow prediction unavailable")
+            metadata=(candidate.VERSION,None,None,"unavailable")
     with closing(connect(path)) as c,c:
         c.execute("INSERT INTO cases(id,message,prediction,status,created) VALUES(?,?,?,'pending',?)",(key,message,prediction,now()))
         stamp=now()
-        c.execute("INSERT INTO shadow_predictions VALUES(?,?,?,?,?,?)",(key,*metadata,stamp))
+        if async_shadow:
+            job_queue.enqueue(c,key,candidate.VERSION)
+        else:
+            c.execute("INSERT INTO shadow_predictions VALUES(?,?,?,?,?,?)",(key,*metadata,stamp))
         c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",stamp))
         result=dict(c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone())
     return result

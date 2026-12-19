@@ -6,7 +6,7 @@ file optimization, not a distributed database or a backup strategy.
 import logging
 import sqlite3
 
-SCHEMA_VERSION=1
+SCHEMA_VERSION=2
 LOG=logging.getLogger("fde.storage")
 SCHEMA_V1=(
     """CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, message TEXT NOT NULL,
@@ -32,6 +32,16 @@ SCHEMA_V1=(
     "CREATE INDEX IF NOT EXISTS cases_status_created ON cases(status,created)",
     "CREATE INDEX IF NOT EXISTS case_events_case ON case_events(case_id,event_id)",
     "CREATE INDEX IF NOT EXISTS shadow_predictions_recorded ON shadow_predictions(recorded_at)",
+)
+
+SCHEMA_V2=(
+    """CREATE TABLE IF NOT EXISTS shadow_jobs (
+       case_id TEXT PRIMARY KEY, model_version TEXT NOT NULL,
+       status TEXT NOT NULL CHECK(status IN ('queued','running','succeeded','dead')),
+       attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 3),
+       available_at REAL NOT NULL, lease_until REAL, lease_token TEXT,
+       last_error TEXT, created_at REAL NOT NULL, updated_at REAL NOT NULL)""",
+    "CREATE INDEX IF NOT EXISTS shadow_jobs_due ON shadow_jobs(status,available_at,lease_until)",
 )
 
 def schema_version(c):
@@ -66,6 +76,10 @@ def migrate(c):
             for statement in SCHEMA_V1:
                 c.execute(statement)
             c.execute("PRAGMA user_version=1")
+        if version<2:
+            for statement in SCHEMA_V2:
+                c.execute(statement)
+            c.execute("PRAGMA user_version=2")
 
 def connect(path):
     c=sqlite3.connect(path,timeout=10)

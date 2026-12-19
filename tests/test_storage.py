@@ -16,7 +16,7 @@ class StorageTest(unittest.TestCase):
                 c.execute(storage.SCHEMA_V1[0])
                 c.execute("INSERT INTO cases VALUES(?,?,?,?,?,?,?,?)",("legacy","refund","billing",None,"pending",None,"2026-12-01",None))
             with closing(lc.connect(path)) as c:
-                self.assertEqual(storage.schema_version(c),1)
+                self.assertEqual(storage.schema_version(c),storage.SCHEMA_VERSION)
                 self.assertEqual(c.execute("PRAGMA journal_mode").fetchone()[0],"wal")
                 self.assertEqual(c.execute("PRAGMA synchronous").fetchone()[0],2)
                 self.assertEqual(c.execute("SELECT message FROM cases WHERE id='legacy'").fetchone()[0],"refund")
@@ -41,7 +41,7 @@ class StorageTest(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=8) as pool:
                 self.assertEqual(list(pool.map(create,range(8))),["pending"]*8)
             with closing(lc.connect(path)) as c:
-                self.assertEqual(storage.schema_version(c),1)
+                self.assertEqual(storage.schema_version(c),storage.SCHEMA_VERSION)
                 self.assertEqual(c.execute("SELECT count(*) FROM case_events").fetchone()[0],8)
 
     def test_competing_review_and_resolution_commit_once(self):
