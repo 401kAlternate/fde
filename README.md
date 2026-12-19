@@ -14,9 +14,10 @@ This is an AI-assisted engineering portfolio and synthetic customer engagement, 
 - [Notification failure recovery and reconciliation](docs/reliability.md)
 - [AI quality evaluation and human-review provenance](docs/ai-quality.md)
 - [Shadow classifier: measured comparison and deployment decision](docs/shadow-classifier.md)
+- [Concurrent capacity benchmark and database migration](docs/capacity-benchmark.md)
 
 ## Verified evidence
-[CI run 49529990930](https://github.com/401kAlternate/fde/actions/runs/49529990930): 29 tests passed, three-case synthetic acceptance journey and Docker API smoke passed. Serial local SQLite benchmark: 100 cases in 0.363 seconds, median 3.22 ms, p95 5.44 ms. Excludes network, AI and human handling. Original rule baseline 9/10 synthetic examples. On the new frozen 60-case synthetic challenge, the unchanged rules score 40/60 (66.7%), macro F1 0.667; the proposed quality gate is NOT MET. This is not a representative customer or live-model evaluation. The offline shadow candidate scores 56/60 (93.3%) on that regression and 38/45 (84.4%) on a new synthetic challenge, versus the incumbent's 19/45 (42.2%). Both candidate gates remain unmet; it is advisory only.
+[CI run 49529990930](https://github.com/401kAlternate/fde/actions/runs/49529990930): 29 tests passed, three-case synthetic acceptance journey and Docker API smoke passed. Serial local SQLite benchmark: 100 cases in 0.363 seconds, median 3.22 ms, p95 5.44 ms. Excludes network, AI and human handling. Original rule baseline 9/10 synthetic examples. On the new frozen 60-case synthetic challenge, the unchanged rules score 40/60 (66.7%), macro F1 0.667; the proposed quality gate is NOT MET. This is not a representative customer or live-model evaluation. The offline shadow candidate scores 56/60 (93.3%) on that regression and 38/45 (84.4%) on a new synthetic challenge, versus the incumbent's 19/45 (42.2%). Both candidate gates remain unmet; it is advisory only. The local 10,000-case/20-client capacity test completed 30,000 HTTP requests with p95 90.8 ms, zero failed requests and zero lost acknowledged cases. See the capacity report for exact scope and raw evidence.
 
 ## Workflow
 Configure → Intake → Human review → Assign → Escalate if overdue → Resolve → Notification delivery → CRM reconciliation → Audit → Impact.
@@ -31,6 +32,7 @@ python -m unittest discover -s tests -v
 python pilot_benchmark.py --cases 100
 python evaluation_lab.py
 python shadow_evaluation.py
+python concurrent_benchmark.py --cases 1000 --clients 20 --require-pass
 python -m streamlit run dashboard.py --server.address 127.0.0.1
 ```
 

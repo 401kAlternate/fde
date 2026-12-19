@@ -1,0 +1,49 @@
+{
+  "requested_cases": 10000,
+  "concurrent_clients": 20,
+  "acknowledged_intakes": 10000,
+  "acknowledged_resolutions": 10000,
+  "request_count": 30000,
+  "elapsed_seconds": 89.81712102900002,
+  "cases_per_second": 111.33734732792442,
+  "process_cpu_seconds": 70.040380844,
+  "request_p50_ms": 52.70673949999605,
+  "request_p95_ms": 90.83655400002044,
+  "request_p99_ms": 133.68071500002543,
+  "stage_p95_ms": {
+    "intake": 91.47137600001543,
+    "approve": 90.22922499997321,
+    "resolve": 90.63116599998011
+  },
+  "lifecycle_p95_ms": 243.49993399999903,
+  "failures": {},
+  "integrity": {
+    "case_rows": 10000,
+    "resolved_rows": 10000,
+    "outbox_rows": 10000,
+    "event_rows": 30000,
+    "assignment_rows": 10000,
+    "review_decision_rows": 10000,
+    "shadow_prediction_rows": 10000,
+    "shadow_unavailable": 0,
+    "lost_acknowledged_intakes": 0,
+    "lost_acknowledged_resolutions": 0,
+    "unacknowledged_case_rows": 0,
+    "unacknowledged_resolutions": 0,
+    "outbox_mismatches": 0,
+    "event_mismatches": 0,
+    "assignment_mismatches": 0,
+    "review_mismatches": 0,
+    "shadow_mismatches": 0,
+    "sqlite_integrity": "ok",
+    "journal_mode": "wal"
+  },
+  "gate_passed": true,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "logical_cpus": 9,
+    "sqlite": "3.55.0"
+  },
+  "scope": "single-process Uvicorn + real loopback HTTP, 3 sequential requests per case per client; temporary SQLite, synthetic local shadow inference, no live model, webhooks, CRM or WAN"
+}
