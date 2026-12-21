@@ -1,0 +1,18 @@
+**[Relay FDE Wiki](Home.md)**
+
+1. [Getting started](Getting-Started.md)
+2. [Customer discovery and problem framing](Customer-Discovery.md)
+3. [System architecture](System-Architecture.md)
+4. [Operator workflow](Operator-Workflow.md)
+5. [REST API and idempotency](REST-API-and-Idempotency.md)
+6. [AI triage and evaluation](AI-Triage-and-Evaluation.md)
+7. [Durable background worker](Background-Worker.md)
+8. [Notifications, CRM and reconciliation](Integrations-and-Recovery.md)
+9. [Deployment and public sandbox](Deployment-and-Public-Sandbox.md)
+10. [Security and data boundaries](Security-and-Data-Boundaries.md)
+11. [Testing and benchmark evidence](Testing-and-Benchmarks.md)
+12. [Operations and troubleshooting](Operations-and-Troubleshooting.md)
+13. [Pilot business case and acceptance](Pilot-Business-Case.md)
+14. [Scaling roadmap](Scaling-Roadmap.md)
+15. [FDE interview walkthrough](Interview-Walkthrough.md)
+16. [Contributing and maintenance](Contributing-and-Maintenance.md)
