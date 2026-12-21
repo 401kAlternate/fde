@@ -2,6 +2,17 @@
 
 Sushant Gandhi is a customer-operations professional transitioning to FDE through an AI-assisted, independently developed synthetic support-operations case. The project shows customer discovery, technical delivery, risk decisions and measurable test evidence—not a paid deployment.
 
+## Four FDE delivery cases
+
+| Case | Customer requirement | Delivered evidence |
+|---|---|---|
+| [001 — Support operations](case-001-customer-deployment.md) | Convert operational intake into an accountable workflow | Human review, lifecycle, mock integrations, audit |
+| [002 — Backlog migration](case-002-backlog-migration.md) | Recover interrupted source-system cutover without duplicate cases | 1,000 input rows, 900 unique, 18 lost receipts recovered |
+| [003 — CRM outage](case-003-crm-recovery.md) | Recover externally ambiguous writes | 100 matching records, 40 blind retries blocked, zero duplicates |
+| [004 — AI rollout decision](case-004-ai-release-decision.md) | Avoid promoting a weak classifier and prioritize scarce human review | 105 paired examples: 41 corrected errors, 6 new errors, synthetic HOLD; tested shadow pause |
+
+Each case is an independent synthetic customer scenario with real software and tests. [GitHub Projects](https://github.com/401kAlternate/fde/projects) contains the delivery work; [CI](https://github.com/401kAlternate/fde/actions/workflows/ci.yml) contains regression evidence.
+
 ## Start here in five minutes
 
 1. Read the [customer case and acceptance decision](case-001-customer-deployment.md).

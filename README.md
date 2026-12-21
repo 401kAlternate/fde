@@ -9,6 +9,19 @@ Relay turns a fictional customer's support process into a working application: i
 
 > **Scope:** Synthetic customer engagement; local single-organization demonstration. No production customer deployment or realized ROI is claimed.
 
+## Recruiters: FDE delivery portfolio
+
+**Sushant Gandhi — Forward Deployed Engineering portfolio.** Four end-to-end customer problem cases, each with a demonstrated solution and inspectable engineering evidence. [Five-minute recruiter brief](docs/recruiter-brief.md) · [GitHub Projects](https://github.com/401kAlternate/fde/projects) · [Latest CI](https://github.com/401kAlternate/fde/actions/workflows/ci.yml).
+
+| Customer problem | FDE deliverable | Verified synthetic/local evidence |
+|---|---|---|
+| 001: Support operations | [AI-assisted support pilot](docs/case-001-customer-deployment.md) | Intake, human routing, resolution, audit and integration acceptance |
+| 002: Enterprise migration | [Retry-safe backlog cutover](docs/case-002-backlog-migration.md) | 1,000 rows, 900 unique cases, 18 deliberately discarded receipts recovered |
+| 003: Integration incident | [CRM outage recovery](docs/case-003-crm-recovery.md) | 100 matching records, 40 blind retries blocked, zero duplicates |
+| 004: AI deployment decision | [Quality gate, human-review prioritization and rollback](docs/case-004-ai-release-decision.md) | 105 examples, 41 corrected errors and 6 new errors; 8/11 candidate errors prioritized vs 4/11 FIFO at 31 slots; HOLD shadow only |
+
+All case study customers and datasets are synthetic. Production readiness is distinct from implementation and test completion. Read the decisions and reproducible evidence, not simply the features.
+
 ## Try it in five minutes
 
 **Hosted recruiter sandbox:** [Public demo deployment and five-minute walkthrough](docs/hosted-demo.md). Render source is included; a verified live URL is not yet recorded here. Public mode uses an independent temporary workspace for each session, preset sample data and mock notification/CRM receivers; no live credentials or customer data. The local launch options below also work without paid accounts.

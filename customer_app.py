@@ -149,12 +149,14 @@ def main():
                 st.write(r["id"],r["message"])
                 st.caption("Rule suggestion: "+r["prediction"])
                 shadow=lc.shadow_predictions(db,r["id"])
-                if not shadow:
+                if lc.shadow_paused():
+                    st.caption("Shadow candidate paused; incumbent/manual review only.")
+                elif not shadow:
                     import job_queue
                     jobs=job_queue.records(db,r["id"])
                     if jobs:
                         st.caption(f"Background shadow job: {jobs[0]['status']} ({jobs[0]['attempts']}/3 attempts); rule/manual review is still available.")
-                if shadow:
+                if shadow and not lc.shadow_paused():
                     v=shadow[0]
                     if v["category"] is None:
                         st.caption("Shadow candidate unavailable; incumbent unchanged.")
@@ -349,6 +351,50 @@ def main():
             st.caption("Synthetic comparisons; the candidate never replaces the incumbent automatically.")
         except (OSError,ValueError):
             st.error("Candidate evaluation unavailable; check fixture integrity.")
+        st.subheader("FDE Project 004 — AI release decision")
+        if lc.shadow_paused():
+            st.info("Operational shadow pause enabled for this process. Historical evidence is retained.")
+        import json
+        import release_gate
+        capacity=st.slider("Priority review capacity (%)",0,100,30,step=5,
+                           help="Percent of cases given expedited human review. All other cases still require normal human review.")
+        try:
+            packet=release_gate.run(capacity)
+            if packet["synthetic_gate_passed"]:
+                st.success("Synthetic gate met — controlled shadow validation only")
+            else:
+                st.warning("HOLD SHADOW ONLY — proposed customer release gate not met")
+            st.caption("No production promotion. The current incumbent and mandatory human approval are unchanged.")
+            decision_rows=[]
+            replay_rows=[]
+            category_rows=[]
+            for name,d in packet["datasets"].items():
+                decision_rows.append({"dataset":name,"samples":d["samples"],
+                    "incumbent accuracy":f"{d['incumbent_accuracy']:.1%}",
+                    "candidate accuracy":f"{d['candidate_accuracy']:.1%}",
+                    "corrected errors":d["paired_corrected_errors"],"new errors":d["paired_new_errors"],
+                    "gate":"PASS" if d["gate"]["passed"] else "HOLD",
+                    "gate failures":", ".join(d["gate"]["failures"])})
+                for category,r in d["per_category"].items():
+                    category_rows.append({"dataset":name,"category":category,**r})
+                r=d["review_replay"]
+                replay_rows.append({"dataset":name,"priority slots":r["priority_slots"],
+                    "all required reviews":r["total_required_reviews"],
+                    "total candidate errors":r["candidate_errors"],
+                    "FIFO errors identified":r["fifo"]["candidate_errors_in_priority"],
+                    "prioritized errors identified":r["prediction_only_priority"]["candidate_errors_in_priority"],
+                    "errors outside priority":r["prediction_only_priority"]["candidate_errors_outside_priority"]})
+            st.dataframe(decision_rows)
+            st.dataframe(category_rows)
+            st.markdown("**Capacity-constrained review replay (synthetic)**")
+            st.dataframe(replay_rows)
+            st.caption("The comparator uses fixture order, not actual arrival time. Attention, disagreement and margin are prediction-time signals, not calibrated probabilities. Every case still requires review.")
+            st.download_button("Download FDE release decision JSON",
+                json.dumps(packet,indent=2,allow_nan=False),"relay-ai-release-decision.json","application/json")
+            st.link_button("Read FDE Project 004 and rollout plan",
+                "https://github.com/401kAlternate/fde/blob/main/docs/case-004-ai-release-decision.md")
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):
+            st.error("Release evidence invalid or unavailable — HOLD SHADOW ONLY. No promotion.")
         st.subheader("Durable background queue")
         import job_queue
         st.write(job_queue.summary(db))

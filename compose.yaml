@@ -9,6 +9,7 @@ x-relay: &relay
     - relay-data:/data
   environment:
     FDE_DB: /data/tickets.sqlite
+    RELAY_SHADOW_PAUSED: ${RELAY_SHADOW_PAUSED:-0}
 services:
   workspace:
     <<: *relay
@@ -26,6 +27,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       FDE_DB: /data/tickets.sqlite
+      RELAY_SHADOW_PAUSED: ${RELAY_SHADOW_PAUSED:-0}
       # Known, disposable example credential; only for the loopback demo.
       FDE_API_TOKEN: ${FDE_API_TOKEN:-relay-local-demo-only}
     healthcheck:

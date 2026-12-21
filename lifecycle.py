@@ -20,6 +20,10 @@ class IdempotencyConflict(ValueError):
     """An existing intake key was submitted with a different payload."""
 
 
+def shadow_paused():
+    """Process-scoped operational pause; restart all senders with the same setting."""
+    return os.environ.get("RELAY_SHADOW_PAUSED")=="1"
+
 def intake(path,key,message,*,async_shadow=None,idempotency_key=None):
     if not key.strip() or len(key)>120 or len(message)>10000:
         raise ValueError("Invalid intake")
@@ -28,7 +32,10 @@ def intake(path,key,message,*,async_shadow=None,idempotency_key=None):
     prediction,_=classify(message)
     if async_shadow is None:
         async_shadow=os.environ.get("RELAY_SHADOW_ASYNC")=="1"
-    if not async_shadow:
+    if shadow_paused():
+        async_shadow=False
+        metadata=(candidate.VERSION,None,None,"paused")
+    elif not async_shadow:
         try:
             shadow=candidate.predict(message)
             metadata=(shadow["version"],shadow["category"],shadow["margin"],shadow["attention"])
