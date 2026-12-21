@@ -121,6 +121,27 @@ def main():
             else:
                 message=st.text_area("Describe your issue")
                 if st.form_submit_button("Submit request"): act(lc.intake,db,uuid.uuid4().hex[:12],message)
+        if not hosted:
+            import batch_intake as batch
+            with st.expander("Service-desk backlog import (synthetic CSV)"):
+                st.caption("Use opaque ticket IDs and synthetic messages. Preview validates the whole file; import only after confirmation. Reuse the source namespace for safe retries.")
+                source=st.text_input("Source namespace", value="demo-service-desk",max_chars=32)
+                uploaded=st.file_uploader("CSV export with ticket_id,message",type=["csv"])
+                if uploaded is not None:
+                    plan=batch.preflight(uploaded.getvalue(),source)
+                    preview=plan.preview()
+                    st.json(preview)
+                    if plan.errors:
+                        st.error("Preflight failed: no records will be imported.")
+                    else:
+                        confirmed=st.checkbox("I confirm this CSV contains only synthetic records")
+                        if st.button("Import validated backlog",disabled=not confirmed):
+                            report=batch.execute(plan,batch.local_submit(db))
+                            if report["complete"]:
+                                st.success("All unique records acknowledged. Replays do not create new tickets.")
+                            else:
+                                st.warning("Import incomplete. Inspect row outcomes and retry the unchanged export with the same namespace.")
+                            st.json(report)
         st.dataframe(rows("SELECT id,message,status FROM cases ORDER BY created DESC"))
     elif page=="Review queue":
         for r in rows("SELECT * FROM cases WHERE status='pending'"):
