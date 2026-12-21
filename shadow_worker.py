@@ -8,6 +8,8 @@ import candidate_classifier as candidate
 import job_queue
 
 def run_once(path,predictor=None,clock=None,lease_seconds=30):
+    if os.environ.get("RELAY_SHADOW_PAUSED")=="1":
+        return "paused"
     predict=prediction_function(predictor)
     def stamp(): return None if clock is None else clock()
     job=job_queue.claim(path,now=stamp(),lease_seconds=lease_seconds)
@@ -42,9 +44,9 @@ def main():
         while True:
             status=run_once(args.db,lease_seconds=args.lease_seconds)
             counts[status]+=1
-            if args.once or (args.drain and status=="idle"):
+            if args.once or (args.drain and status in ("idle","paused")):
                 break
-            if status=="idle":
+            if status in ("idle","paused"):
                 time.sleep(args.poll_seconds)
     except KeyboardInterrupt:
         pass

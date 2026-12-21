@@ -1,0 +1,1120 @@
+{
+  "scope": "frozen synthetic fixtures; not independent customer ground truth",
+  "policy": {
+    "version": "relay-release-policy-v1",
+    "min_accuracy": 0.95,
+    "min_recall": 0.9,
+    "min_support": 15,
+    "max_recall_regression": 0.0
+  },
+  "development_sha256": "e896e365ea096d4673151085c811bd9ea0a2261469defc401113e2381efe8510",
+  "candidate_version": "tfidf-centroid-v2.0",
+  "datasets": {
+    "regression_v1": {
+      "fixture_sha256": "5e866d8480bc46d916f2f2ac7995ab1f1a5010e8ca8c3f08eaa122c59d509866",
+      "samples": 60,
+      "incumbent_correct": 40,
+      "candidate_correct": 56,
+      "incumbent_accuracy": 0.6666666666666666,
+      "candidate_accuracy": 0.9333333333333333,
+      "paired_corrected_errors": 19,
+      "paired_new_errors": 3,
+      "corrected_example_ids": [
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17",
+        "B18",
+        "B19",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T20",
+        "G20"
+      ],
+      "regressed_example_ids": [
+        "B06",
+        "B20",
+        "G12"
+      ],
+      "per_category": {
+        "billing": {
+          "support": 20,
+          "incumbent_correct": 11,
+          "candidate_correct": 18,
+          "incumbent_recall": 0.55,
+          "candidate_recall": 0.9
+        },
+        "technical": {
+          "support": 20,
+          "incumbent_correct": 10,
+          "candidate_correct": 19,
+          "incumbent_recall": 0.5,
+          "candidate_recall": 0.95
+        },
+        "general": {
+          "support": 20,
+          "incumbent_correct": 19,
+          "candidate_correct": 19,
+          "incumbent_recall": 0.95,
+          "candidate_recall": 0.95
+        }
+      },
+      "gate": {
+        "passed": false,
+        "failures": [
+          "candidate_accuracy_below_target"
+        ]
+      },
+      "review_replay": {
+        "capacity_percent": 30,
+        "priority_slots": 18,
+        "all_cases_require_human_approval": true,
+        "total_required_reviews": 60,
+        "standard_review_cases": 42,
+        "candidate_errors": 4,
+        "fifo": {
+          "priority_examples": 18,
+          "priority_ids": [
+            "B01",
+            "B02",
+            "B03",
+            "B04",
+            "B05",
+            "B06",
+            "B07",
+            "B08",
+            "B09",
+            "B10",
+            "B11",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "B16",
+            "B17",
+            "B18"
+          ],
+          "candidate_errors_in_priority": 1,
+          "candidate_errors_outside_priority": 3,
+          "error_capture": 0.25,
+          "priority_error_rate": 0.05555555555555555
+        },
+        "prediction_only_priority": {
+          "priority_examples": 18,
+          "priority_ids": [
+            "B14",
+            "B13",
+            "B06",
+            "T17",
+            "G05",
+            "B08",
+            "B20",
+            "G12",
+            "T16",
+            "B18",
+            "T13",
+            "T20",
+            "T15",
+            "G20",
+            "T14",
+            "B15",
+            "T12",
+            "T18"
+          ],
+          "candidate_errors_in_priority": 3,
+          "candidate_errors_outside_priority": 1,
+          "error_capture": 0.75,
+          "priority_error_rate": 0.16666666666666666
+        },
+        "delta_errors_captured": 2,
+        "method": "attention ascending risk rank, model disagreement first within rank, smaller margin first, stable fixture order",
+        "caveat": "Fixture row order is an artificial FIFO baseline, not measured customer arrivals. No automatic routing; priority does not reduce total human reviews."
+      },
+      "pairs": [
+        {
+          "id": "B01",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.125221
+        },
+        {
+          "id": "B02",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.073477
+        },
+        {
+          "id": "B03",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.197381
+        },
+        {
+          "id": "B04",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.078792
+        },
+        {
+          "id": "B05",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.037765
+        },
+        {
+          "id": "B06",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "general",
+          "attention": "close_margin",
+          "margin": 0.025631
+        },
+        {
+          "id": "B07",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.197123
+        },
+        {
+          "id": "B08",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.028671
+        },
+        {
+          "id": "B09",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.100878
+        },
+        {
+          "id": "B10",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.058051
+        },
+        {
+          "id": "B11",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.167395
+        },
+        {
+          "id": "B12",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.240638
+        },
+        {
+          "id": "B13",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.017525
+        },
+        {
+          "id": "B14",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.01735
+        },
+        {
+          "id": "B15",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.114404
+        },
+        {
+          "id": "B16",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.126942
+        },
+        {
+          "id": "B17",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.150012
+        },
+        {
+          "id": "B18",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.058507
+        },
+        {
+          "id": "B19",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.1659
+        },
+        {
+          "id": "B20",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.036138
+        },
+        {
+          "id": "T01",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.095334
+        },
+        {
+          "id": "T02",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.179666
+        },
+        {
+          "id": "T03",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.063898
+        },
+        {
+          "id": "T04",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.101716
+        },
+        {
+          "id": "T05",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.088063
+        },
+        {
+          "id": "T06",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.036574
+        },
+        {
+          "id": "T07",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.144358
+        },
+        {
+          "id": "T08",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.115089
+        },
+        {
+          "id": "T09",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.103325
+        },
+        {
+          "id": "T10",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.072171
+        },
+        {
+          "id": "T11",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.147912
+        },
+        {
+          "id": "T12",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.115621
+        },
+        {
+          "id": "T13",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.08605
+        },
+        {
+          "id": "T14",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.109446
+        },
+        {
+          "id": "T15",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.099842
+        },
+        {
+          "id": "T16",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.045323
+        },
+        {
+          "id": "T17",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.027636
+        },
+        {
+          "id": "T18",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.12101
+        },
+        {
+          "id": "T19",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.045601
+        },
+        {
+          "id": "T20",
+          "expected": "technical",
+          "incumbent": "billing",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.097759
+        },
+        {
+          "id": "G01",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.200783
+        },
+        {
+          "id": "G02",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.241591
+        },
+        {
+          "id": "G03",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.212546
+        },
+        {
+          "id": "G04",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.148671
+        },
+        {
+          "id": "G05",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "close_margin",
+          "margin": 0.01872
+        },
+        {
+          "id": "G06",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.153825
+        },
+        {
+          "id": "G07",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.131996
+        },
+        {
+          "id": "G08",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.224196
+        },
+        {
+          "id": "G09",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.092155
+        },
+        {
+          "id": "G10",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.104383
+        },
+        {
+          "id": "G11",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.11166
+        },
+        {
+          "id": "G12",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.04469
+        },
+        {
+          "id": "G13",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.135721
+        },
+        {
+          "id": "G14",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.068828
+        },
+        {
+          "id": "G15",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.154133
+        },
+        {
+          "id": "G16",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.109556
+        },
+        {
+          "id": "G17",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.042699
+        },
+        {
+          "id": "G18",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.23116
+        },
+        {
+          "id": "G19",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.076168
+        },
+        {
+          "id": "G20",
+          "expected": "general",
+          "incumbent": "billing",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.104419
+        }
+      ]
+    },
+    "challenge_v2": {
+      "fixture_sha256": "db333012751ff283b8e2424b639553d4912a3c04ba1b3fa3db5993e0308fa9db",
+      "samples": 45,
+      "incumbent_correct": 19,
+      "candidate_correct": 38,
+      "incumbent_accuracy": 0.4222222222222222,
+      "candidate_accuracy": 0.8444444444444444,
+      "paired_corrected_errors": 22,
+      "paired_new_errors": 3,
+      "corrected_example_ids": [
+        "V2B01",
+        "V2B03",
+        "V2B04",
+        "V2B05",
+        "V2B07",
+        "V2B09",
+        "V2B10",
+        "V2B11",
+        "V2B12",
+        "V2T01",
+        "V2T02",
+        "V2T03",
+        "V2T04",
+        "V2T05",
+        "V2T06",
+        "V2T07",
+        "V2T08",
+        "V2T09",
+        "V2T11",
+        "V2T12",
+        "V2T14",
+        "V2T15"
+      ],
+      "regressed_example_ids": [
+        "V2G01",
+        "V2G05",
+        "V2G10"
+      ],
+      "per_category": {
+        "billing": {
+          "support": 15,
+          "incumbent_correct": 3,
+          "candidate_correct": 12,
+          "incumbent_recall": 0.2,
+          "candidate_recall": 0.8
+        },
+        "technical": {
+          "support": 15,
+          "incumbent_correct": 1,
+          "candidate_correct": 14,
+          "incumbent_recall": 0.06666666666666667,
+          "candidate_recall": 0.9333333333333333
+        },
+        "general": {
+          "support": 15,
+          "incumbent_correct": 15,
+          "candidate_correct": 12,
+          "incumbent_recall": 1.0,
+          "candidate_recall": 0.8
+        }
+      },
+      "gate": {
+        "passed": false,
+        "failures": [
+          "candidate_accuracy_below_target",
+          "billing_recall_below_target",
+          "general_recall_below_target",
+          "general_recall_regression"
+        ]
+      },
+      "review_replay": {
+        "capacity_percent": 30,
+        "priority_slots": 13,
+        "all_cases_require_human_approval": true,
+        "total_required_reviews": 45,
+        "standard_review_cases": 32,
+        "candidate_errors": 7,
+        "fifo": {
+          "priority_examples": 13,
+          "priority_ids": [
+            "V2B01",
+            "V2B02",
+            "V2B03",
+            "V2B04",
+            "V2B05",
+            "V2B06",
+            "V2B07",
+            "V2B08",
+            "V2B09",
+            "V2B10",
+            "V2B11",
+            "V2B12",
+            "V2B13"
+          ],
+          "candidate_errors_in_priority": 3,
+          "candidate_errors_outside_priority": 4,
+          "error_capture": 0.42857142857142855,
+          "priority_error_rate": 0.23076923076923078
+        },
+        "prediction_only_priority": {
+          "priority_examples": 13,
+          "priority_ids": [
+            "V2B08",
+            "V2G05",
+            "V2T04",
+            "V2T15",
+            "V2T11",
+            "V2G01",
+            "V2B03",
+            "V2T01",
+            "V2T13",
+            "V2G04",
+            "V2T10",
+            "V2G15",
+            "V2B02"
+          ],
+          "candidate_errors_in_priority": 5,
+          "candidate_errors_outside_priority": 2,
+          "error_capture": 0.7142857142857143,
+          "priority_error_rate": 0.38461538461538464
+        },
+        "delta_errors_captured": 2,
+        "method": "attention ascending risk rank, model disagreement first within rank, smaller margin first, stable fixture order",
+        "caveat": "Fixture row order is an artificial FIFO baseline, not measured customer arrivals. No automatic routing; priority does not reduce total human reviews."
+      },
+      "pairs": [
+        {
+          "id": "V2B01",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.064125
+        },
+        {
+          "id": "V2B02",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.038874
+        },
+        {
+          "id": "V2B03",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.024048
+        },
+        {
+          "id": "V2B04",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.106279
+        },
+        {
+          "id": "V2B05",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.186621
+        },
+        {
+          "id": "V2B06",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.046744
+        },
+        {
+          "id": "V2B07",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.142287
+        },
+        {
+          "id": "V2B08",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.008925
+        },
+        {
+          "id": "V2B09",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.092647
+        },
+        {
+          "id": "V2B10",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.174338
+        },
+        {
+          "id": "V2B11",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.10432
+        },
+        {
+          "id": "V2B12",
+          "expected": "billing",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.115441
+        },
+        {
+          "id": "V2B13",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.094973
+        },
+        {
+          "id": "V2B14",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.175719
+        },
+        {
+          "id": "V2B15",
+          "expected": "billing",
+          "incumbent": "billing",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.10665
+        },
+        {
+          "id": "V2T01",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.024311
+        },
+        {
+          "id": "V2T02",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.180347
+        },
+        {
+          "id": "V2T03",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.080354
+        },
+        {
+          "id": "V2T04",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.010663
+        },
+        {
+          "id": "V2T05",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.161214
+        },
+        {
+          "id": "V2T06",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.082391
+        },
+        {
+          "id": "V2T07",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.08666
+        },
+        {
+          "id": "V2T08",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.077699
+        },
+        {
+          "id": "V2T09",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.064469
+        },
+        {
+          "id": "V2T10",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "close_margin",
+          "margin": 0.021144
+        },
+        {
+          "id": "V2T11",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.018105
+        },
+        {
+          "id": "V2T12",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.088677
+        },
+        {
+          "id": "V2T13",
+          "expected": "technical",
+          "incumbent": "technical",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.012845
+        },
+        {
+          "id": "V2T14",
+          "expected": "technical",
+          "incumbent": "general",
+          "candidate": "technical",
+          "attention": "standard_review",
+          "margin": 0.132923
+        },
+        {
+          "id": "V2T15",
+          "expected": "technical",
+          "incumbent": "billing",
+          "candidate": "technical",
+          "attention": "close_margin",
+          "margin": 0.017306
+        },
+        {
+          "id": "V2G01",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.020126
+        },
+        {
+          "id": "V2G02",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.110673
+        },
+        {
+          "id": "V2G03",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.181775
+        },
+        {
+          "id": "V2G04",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "close_margin",
+          "margin": 0.013324
+        },
+        {
+          "id": "V2G05",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "close_margin",
+          "margin": 0.00943
+        },
+        {
+          "id": "V2G06",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.094554
+        },
+        {
+          "id": "V2G07",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.087863
+        },
+        {
+          "id": "V2G08",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.061739
+        },
+        {
+          "id": "V2G09",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.11049
+        },
+        {
+          "id": "V2G10",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "billing",
+          "attention": "standard_review",
+          "margin": 0.067075
+        },
+        {
+          "id": "V2G11",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.097567
+        },
+        {
+          "id": "V2G12",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.139159
+        },
+        {
+          "id": "V2G13",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.046156
+        },
+        {
+          "id": "V2G14",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "standard_review",
+          "margin": 0.221975
+        },
+        {
+          "id": "V2G15",
+          "expected": "general",
+          "incumbent": "general",
+          "candidate": "general",
+          "attention": "close_margin",
+          "margin": 0.022473
+        }
+      ]
+    }
+  },
+  "synthetic_gate_passed": false,
+  "decision": "HOLD_SHADOW_ONLY",
+  "production_promotion_allowed": false,
+  "human_approval_required": true,
+  "next_gate": "Independently adjudicated representative customer evaluation; approved staging, security and human workflow validation; written sponsor sign-off.",
+  "rollback_plan": "Keep incumbent routing; quiesce old processes, restart intake and workers with RELAY_SHADOW_PAUSED=1, preserve queued jobs and inspect historical evidence. Never bypass human review."
+}

@@ -243,3 +243,22 @@ class CustomerAppTest(unittest.TestCase):
                 self.assertEqual(crm.records(db)[0]["state"],"synced")
                 self.assertEqual(crm.records(db)[0]["external_id"],"synthetic-crm-id")
                 self.assertEqual(len(crm.reconciliations(db)),1)
+
+    def test_fde_release_decision_workspace(self):
+        import lifecycle as lc
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{
+            "FDE_DB":os.path.join(d,"release.sqlite"),"RELAY_OPERATOR_PASSWORD":"",
+            "RENDER":"","RELAY_PUBLIC_DEMO":"0","RELAY_SHADOW_ASYNC":"0"}):
+            db=os.environ["FDE_DB"]
+            lc.intake(db,"private-case","private synthetic ticket must not affect release packet")
+            with patch("urllib.request.build_opener",side_effect=AssertionError("Unexpected network")):
+                app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+                app.sidebar.radio[0].set_value("AI quality").run()
+                self.assertFalse(app.exception)
+                self.assertTrue(any("HOLD SHADOW ONLY" in w.value for w in app.warning))
+                self.assertTrue(any("FDE Project 004" in h.value for h in app.subheader))
+                self.assertEqual(len(app.get("download_button")),1)
+                next(s for s in app.slider if s.label=="Priority review capacity (%)").set_value(100).run()
+                self.assertFalse(app.exception)
+                self.assertTrue(any("HOLD SHADOW ONLY" in w.value for w in app.warning))
+            self.assertEqual(lc.summary(db)["pending"],1)
