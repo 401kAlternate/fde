@@ -1,0 +1,37 @@
+# Local-only synthetic demo. Do not use this configuration for customers.
+name: relay-demo
+x-relay: &relay
+  image: relay-fde-demo:local
+  build:
+    context: .
+    dockerfile: Dockerfile.demo
+  volumes:
+    - relay-data:/data
+  environment:
+    FDE_DB: /data/tickets.sqlite
+services:
+  workspace:
+    <<: *relay
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    <<: *relay
+    command: ["python","-m","uvicorn","api:app","--host","0.0.0.0","--port","8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FDE_DB: /data/tickets.sqlite
+      # Known, disposable example credential; only for the loopback demo.
+      FDE_API_TOKEN: ${FDE_API_TOKEN:-relay-local-demo-only}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  relay-data:

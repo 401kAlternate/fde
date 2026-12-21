@@ -5,7 +5,7 @@ import lifecycle as lc
 from triage import CATEGORIES
 
 def main():
-    st.set_page_config(page_title="Relay | Support Operations",layout="wide")
+    st.set_page_config(page_title="Relay | Forward Deployed Engineering",layout="wide")
     db=os.environ.get("FDE_DB","tickets.sqlite")
     import secrets
     password=os.environ.get("RELAY_OPERATOR_PASSWORD")
@@ -25,7 +25,7 @@ def main():
     if not password:
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
-    st.sidebar.caption("FDE customer delivery lab")
+    st.sidebar.caption("Forward Deployed Engineering · customer delivery lab")
     page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Audit trail","AI quality","Impact lab","Deployment & demo"])
     st.sidebar.caption("Local trusted operator • synthetic demo")
     def rows(sql):
@@ -43,6 +43,32 @@ def main():
         st.sidebar.caption("Pilot: "+config["organization"])
     st.title(page)
     if page=="Overview":
+        st.header("Relay — Forward Deployed Engineering")
+        st.write("A support operations pilot: turn customer requests into reviewed, assigned and resolved cases, with an audit trail and measurable acceptance criteria.")
+        st.info("Synthetic demo only. No real customer data, live provider credentials or paid services are needed.")
+        st.subheader("Start here")
+        st.markdown("**1. Configure** a customer pilot. **2. Load** three sample tickets. **3. Review** and assign. **4. Resolve** cases. **5. Inspect** notification, CRM, audit and impact workspaces.")
+        import demo_scenario
+        left,right=st.columns(2)
+        with left:
+            if st.button("Load three sample tickets",key="overview_load_samples"):
+                act(demo_scenario.load_samples,db)
+            st.caption("Safe to repeat; existing cases and their decisions are preserved.")
+        with right:
+            if st.button("Run isolated acceptance demo",key="overview_run_demo"):
+                st.session_state["isolated_demo_report"]=demo_scenario.run_demo()
+            st.caption("Runs the complete synthetic workflow in a temporary database with mock receivers. Does not touch your cases.")
+        report=st.session_state.get("isolated_demo_report")
+        if report:
+            if report["passed"]:
+                st.success("Isolated acceptance demo: all checks passed")
+            else:
+                st.error("Isolated acceptance demo: one or more checks failed")
+            st.dataframe(report["checks"],use_container_width=True)
+            st.caption(report["scope"])
+        st.link_button("Read the FDE case study","https://github.com/401kAlternate/fde/blob/main/docs/case-001-customer-deployment.md")
+        st.divider()
+        st.subheader("Current workspace")
         for col,(k,v) in zip(st.columns(4),s.items()): col.metric(k.replace("_"," ").title(),v)
         st.subheader("Customer journey")
         st.write("Intake → Review → Resolution → Notification outbox → Impact")
@@ -268,8 +294,8 @@ def main():
         st.metric("Estimated monthly net savings (INR)",f"{volume*(before-after)/60*rate-cost:,.0f}")
     elif page=="Deployment & demo":
         st.write("Python • SQLite • Streamlit • human approval")
-        st.link_button("Verified baseline CI","https://github.com/401kAlternate/fde/actions/runs/48475213837")
-        st.caption("Baseline CI does not certify this new UI.")
+        st.link_button("Latest repository CI","https://github.com/401kAlternate/fde/actions/workflows/ci.yml")
+        st.caption("Review the newest passing run and its scope; CI is not production certification.")
         st.subheader("Capacity benchmark — recorded local HTTP test")
         from pathlib import Path
         import json
@@ -287,9 +313,8 @@ def main():
         else:
             st.info("No full benchmark snapshot packaged with this version.")
         if st.button("Load three synthetic demo tickets"):
-            for msg in ["Please refund my payment","Cannot login","Where is my order?"]:
-                lc.intake(db,uuid.uuid4().hex[:12],msg)
-            refresh()
+            from demo_scenario import load_samples
+            act(load_samples,db)
         st.write("Demo: load tickets, approve in Review queue, resolve in Resolution desk, export outbox, inspect Impact lab.")
         st.warning("No individual customer authentication or verified production hosting. Webhook delivery requires configuration. Operator ownership is a label, not an authenticated individual account.")
 

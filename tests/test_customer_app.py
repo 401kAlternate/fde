@@ -30,6 +30,21 @@ class CustomerAppTest(unittest.TestCase):
                 if page=="Deployment & demo":
                     self.assertTrue(any(m.label=="Resolved synthetic cases" for m in app.metric))
 
+    def test_overview_first_run_walkthrough(self):
+        import lifecycle as lc
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"demo.sqlite"),"RELAY_OPERATOR_PASSWORD":"","RELAY_SHADOW_ASYNC":"0"}):
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+            button=lambda label: next(b for b in app.button if b.label==label)
+            self.assertTrue(any("Forward Deployed Engineering" in h.value for h in app.header))
+            button("Run isolated acceptance demo").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("all checks passed" in x.value for x in app.success))
+            self.assertEqual(lc.summary(os.environ["FDE_DB"])["pending"],0)
+            for _ in range(2):
+                button("Load three sample tickets").click().run()
+                self.assertFalse(app.exception)
+            self.assertEqual(lc.summary(os.environ["FDE_DB"])["pending"],3)
+
     def test_operator_gate(self):
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite"),"RELAY_OPERATOR_PASSWORD":"test-secret"}):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
