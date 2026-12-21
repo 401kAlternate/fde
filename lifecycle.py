@@ -1,6 +1,8 @@
 """Local end-to-end ticket lifecycle; notification delivery is external."""
 import sqlite3
 import logging
+import json
+import re
 import os
 import job_queue
 import candidate_classifier as candidate
@@ -14,9 +16,15 @@ def now():
 # Core schema is migrated once per database, not recreated on every request.
 from storage import connect
 
-def intake(path,key,message,*,async_shadow=None):
+class IdempotencyConflict(ValueError):
+    """An existing intake key was submitted with a different payload."""
+
+
+def intake(path,key,message,*,async_shadow=None,idempotency_key=None):
     if not key.strip() or len(key)>120 or len(message)>10000:
         raise ValueError("Invalid intake")
+    if idempotency_key is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,119}",idempotency_key):
+        raise ValueError("Invalid idempotency key")
     prediction,_=classify(message)
     if async_shadow is None:
         async_shadow=os.environ.get("RELAY_SHADOW_ASYNC")=="1"
@@ -29,6 +37,17 @@ def intake(path,key,message,*,async_shadow=None):
             logging.getLogger("fde.shadow").warning("Shadow prediction unavailable")
             metadata=(candidate.VERSION,None,None,"unavailable")
     with closing(connect(path)) as c,c:
+        if idempotency_key is not None:
+            # Serialize lookup and creation. A concurrent retry sees the committed
+            # receipt, never a partially created case or duplicate shadow job.
+            c.execute("BEGIN IMMEDIATE")
+            receipt=c.execute("SELECT response_json FROM intake_receipts WHERE idempotency_key=?",
+                              (idempotency_key,)).fetchone()
+            if receipt is not None:
+                original=json.loads(receipt["response_json"])
+                if original["message"]!=message:
+                    raise IdempotencyConflict("Idempotency key already used with a different message")
+                return original
         c.execute("INSERT INTO cases(id,message,prediction,status,created) VALUES(?,?,?,'pending',?)",(key,message,prediction,now()))
         stamp=now()
         if async_shadow:
@@ -37,6 +56,9 @@ def intake(path,key,message,*,async_shadow=None):
             c.execute("INSERT INTO shadow_predictions VALUES(?,?,?,?,?,?)",(key,*metadata,stamp))
         c.execute("INSERT INTO case_events(case_id,action,recorded_at) VALUES(?,?,?)",(key,"intake",stamp))
         result=dict(c.execute("SELECT * FROM cases WHERE id=?",(key,)).fetchone())
+        if idempotency_key is not None:
+            c.execute("INSERT INTO intake_receipts VALUES(?,?,?,?)",
+                      (idempotency_key,key,json.dumps(result,ensure_ascii=False),stamp))
     return result
 
 def get(path,key):
