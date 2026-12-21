@@ -19,3 +19,7 @@ A committed resolution creates an outbox row in the same SQLite transaction. The
 The UI attestation cannot prove sender quiescence or receiver truth; the operator must validate them. A receiver must implement durable idempotency; Relay does not guarantee exactly-once processing. Legacy failures are deliberately conservative. Reconciliation history is not an immutable security audit. There is no automated worker yet. Test transports are synthetic, not a live staging receiver.
 
 Run `python -m unittest discover -s tests -p test_delivery.py -v`. The scenarios cover loss of response after receiver acceptance, timeout before receipt, interruption after durable attempt creation, concurrent duplicate submission, legacy failure, bounded retries and invalid/stale verification. The UI test exercises operator attestation and resulting history.
+
+## CRM synchronization recovery (2026-12-21)
+
+See [FDE Project 003](case-003-crm-recovery.md) for the durable CRM attempt ledger, three-attempt budget, verified-receiver recovery path, 100-case loopback fault drill, and the mandatory reconciliation of legacy unsynced records before a live cutover.

@@ -208,3 +208,38 @@ class CustomerAppTest(unittest.TestCase):
             app.sidebar.radio[0].set_value("AI quality").run()
             self.assertFalse(app.exception)
             self.assertTrue(any("Durable background queue" in h.value for h in app.subheader))
+
+    def test_crm_reconciliation_workspace(self):
+        import lifecycle as lc
+        import crm_sync as crm
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{
+            "FDE_DB":os.path.join(d,"crm.sqlite"),"RELAY_OPERATOR_PASSWORD":"test-secret",
+            "RELAY_CRM_URL":"https://invalid.example","RENDER":"","RELAY_PUBLIC_DEMO":"0"}):
+            db=os.environ["FDE_DB"]
+            lc.intake(db,"crm-case","refund")
+            lc.approve(db,"crm-case","billing")
+            lc.resolve(db,"crm-case","Synthetic resolution")
+            def lost(payload):
+                raise TimeoutError()
+            with self.assertRaises(crm.SyncBlocked):
+                crm.sync(db,"crm-case",lost)
+            with patch("urllib.request.build_opener",side_effect=AssertionError("No network during reconciliation")):
+                app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+                app.text_input[0].set_value("test-secret")
+                app.button[0].click().run()
+                app.sidebar.radio[0].set_value("CRM integration").run()
+                self.assertFalse(app.exception)
+                self.assertTrue(any(m.label=="Verification required" and m.value=="1" for m in app.metric))
+                self.assertFalse(any(b.label=="Synchronize" for b in app.button))
+                next(x for x in app.text_input if x.label.startswith("Verified external CRM ID")).set_value("synthetic-crm-id")
+                next(x for x in app.text_input if x.label=="Non-sensitive CRM verification reference").set_value("synthetic-ledger")
+                submit=lambda: next(b for b in app.button if b.label=="Record verified CRM outcome")
+                submit().click().run()
+                self.assertTrue(app.error)
+                self.assertEqual(crm.records(db)[0]["state"],"review_required")
+                next(c for c in app.checkbox if c.label.startswith("I verified the CRM receiver")).check()
+                submit().click().run()
+                self.assertFalse(app.exception)
+                self.assertEqual(crm.records(db)[0]["state"],"synced")
+                self.assertEqual(crm.records(db)[0]["external_id"],"synthetic-crm-id")
+                self.assertEqual(len(crm.reconciliations(db)),1)
