@@ -1,17 +1,20 @@
-# Forward Deployed Engineering | Portfolio brief
+# Relay | Forward deployed engineering portfolio
 
-## Support Operations Lab
-Built an offline-first support routing prototype with Python, SQLite, FastAPI, Streamlit and Docker. Implemented validated ingestion, idempotency, human approval, optional LLM suggestions, bounded retries, deterministic fallback and authenticated API endpoints.
+Sushant Gandhi is a customer-operations professional transitioning to FDE through an AI-assisted, independently developed synthetic support-operations case. The project shows customer discovery, technical delivery, risk decisions and measurable test evidence—not a paid deployment.
 
-## Verified evidence
-Main branch baseline commit `9f62d32d2d1f6fc578887555d41525f28ce7753c` passed [GitHub Actions](https://github.com/401kAlternate/fde/actions/runs/48475213837), including automated tests, Docker build and container runtime smoke test. The deterministic classifier correctly labels 9 of 10 synthetic evaluation examples. This is not a production accuracy estimate.
+## Start here in five minutes
 
-## Five-minute interview demo
-1. Import sample tickets and repeat import to demonstrate idempotency.
-2. Show review queue and record a human decision.
-3. Run benchmark and discuss the missed example.
-4. Demonstrate mocked provider failure and fallback.
-5. Explain authenticated API, deployment verification and the startup-race fix.
+1. Read the [customer case and acceptance decision](case-001-customer-deployment.md).
+2. Walk through the [interview demo](interview-release.md): load three cases, approve and assign, escalate and resolve, reconcile notification/CRM mocks, inspect the audit trail.
+3. Show the [AI evaluation](shadow-classifier.md): incumbent 19/45 vs. shadow candidate 38/45 on a frozen synthetic challenge. Neither meets the release target; keep human approval.
+4. Show the [capacity report](capacity-benchmark.md) and [worker recovery](background-worker.md): 10,000 local synthetic case lifecycles via 30,000 loopback HTTP requests, p95 90.8 ms; four local worker processes drained 1,000 jobs with no dead jobs.
+5. Explain the [retry-safe intake contract](intake-retries.md): why the integration must preserve a request identifier across retries and why retry receipts and jobs must commit atomically.
 
-## Scope and next steps
-Synthetic portfolio project, not a paid customer engagement. Live LLM performance, production security, external CRM connectivity and measured customer ROI remain unverified. For a customer pilot, establish baseline review time and acceptance criteria, then evaluate authorized representative data before rollout.
+## Engineering evidence and decision
+
+- [CI run 50488671617](https://github.com/401kAlternate/fde/actions/runs/50488671617) verified 70 tests before the intake retry extension, with Docker and operational smoke tests. See the latest CI badge for current release status.
+- Python, FastAPI, Streamlit, SQLite/WAL, scoped REST credentials, Docker, GitHub Actions, outbox, human decision provenance, shadow-mode evaluation, transactional job queue and lease fencing.
+- 12 browser workspaces; local single-organization pilot, optional external LLM suggestions with explicit operator consent, mocked integration transports.
+- GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and live cloud verification are outstanding. No measured customer savings or production availability claim.
+
+The strongest interview conversation is why each design trade-off was made, how a failure was tested, and when customer evidence would justify scaling. Describe the AI-assisted nature of the development honestly.

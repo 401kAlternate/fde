@@ -39,7 +39,11 @@ jobs:
           test "$ready" = 1
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v1/classify | python -c 'import json,sys; assert json.load(sys.stdin)["category"]=="billing"'
           set -o pipefail
-          key=$(curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"message":"refund"}' http://127.0.0.1:8000/v2/cases | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          key=$(curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: ci-crm-1' -d '{"message":"refund"}' http://127.0.0.1:8000/v2/cases | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          replay=$(curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: ci-crm-1' -d '{"message":"refund"}' http://127.0.0.1:8000/v2/cases | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          test "$key" = "$replay"
+          conflict=$(curl --silent --show-error -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: ci-crm-1' -d '{"message":"different"}' http://127.0.0.1:8000/v2/cases)
+          test "$conflict" = 409
           curl --silent --show-error --fail -H 'Authorization: Bearer ci-test' "http://127.0.0.1:8000/v2/cases/$key/shadow" | python -c 'import json,sys; x=json.load(sys.stdin); assert x["model_version"]=="tfidf-centroid-v2.0" and x["category"] is not None'
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"category":"billing","owner":"CI operator"}' "http://127.0.0.1:8000/v2/cases/$key/approve"
           curl --fail -H 'Authorization: Bearer ci-test' -H 'Content-Type: application/json' -d '{"resolution":"Synthetic resolution"}' "http://127.0.0.1:8000/v2/cases/$key/resolve"

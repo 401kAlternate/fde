@@ -6,7 +6,7 @@ file optimization, not a distributed database or a backup strategy.
 import logging
 import sqlite3
 
-SCHEMA_VERSION=2
+SCHEMA_VERSION=3
 LOG=logging.getLogger("fde.storage")
 SCHEMA_V1=(
     """CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, message TEXT NOT NULL,
@@ -42,6 +42,13 @@ SCHEMA_V2=(
        available_at REAL NOT NULL, lease_until REAL, lease_token TEXT,
        last_error TEXT, created_at REAL NOT NULL, updated_at REAL NOT NULL)""",
     "CREATE INDEX IF NOT EXISTS shadow_jobs_due ON shadow_jobs(status,available_at,lease_until)",
+)
+
+# Retain the original response so a client can safely retry after losing it.
+SCHEMA_V3=(
+    """CREATE TABLE IF NOT EXISTS intake_receipts (
+       idempotency_key TEXT PRIMARY KEY, case_id TEXT NOT NULL UNIQUE,
+       response_json TEXT NOT NULL, created_at TEXT NOT NULL)""",
 )
 
 def schema_version(c):
@@ -80,6 +87,10 @@ def migrate(c):
             for statement in SCHEMA_V2:
                 c.execute(statement)
             c.execute("PRAGMA user_version=2")
+        if version<3:
+            for statement in SCHEMA_V3:
+                c.execute(statement)
+            c.execute("PRAGMA user_version=3")
 
 def connect(path):
     c=sqlite3.connect(path,timeout=10)

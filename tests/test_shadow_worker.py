@@ -36,7 +36,7 @@ class ShadowWorkerTest(unittest.TestCase):
         self.assertEqual(q.records(self.db,"legacy"),[])
         self.enqueue("new")
         with closing(storage.connect(self.db)) as c:
-            self.assertEqual(storage.schema_version(c),2)
+            self.assertEqual(storage.schema_version(c),storage.SCHEMA_VERSION)
 
     def test_atomic_enqueue_and_no_duplicate(self):
         self.enqueue()

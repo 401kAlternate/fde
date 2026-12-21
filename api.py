@@ -1,10 +1,10 @@
 import os, secrets
 from typing import Literal
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from triage import tickets, metrics, review, classify
-app=FastAPI(title="FDE Support Operations API",version="0.3.0")
+app=FastAPI(title="FDE Support Operations API",version="0.4.0")
 bearer=HTTPBearer(auto_error=False)
 def require_scope(scope):
     def check(credentials: HTTPAuthorizationCredentials=Depends(bearer)):
@@ -56,8 +56,11 @@ class Resolution(BaseModel):
     resolution: str=Field(min_length=1,max_length=10000)
 
 @app.post("/v2/cases",status_code=201,dependencies=[Depends(intake_access)])
-def create_case(body: Ticket):
-    try: return lc.intake(db(),uuid.uuid4().hex[:12],body.message)
+def create_case(body: Ticket, idempotency_key: str | None=Header(
+        default=None,pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$",
+        description="Reuse the same key and message for retries; returns the original 201 response.")):
+    try: return lc.intake(db(),uuid.uuid4().hex,body.message,idempotency_key=idempotency_key)
+    except lc.IdempotencyConflict as exc: raise HTTPException(409,str(exc))
     except ValueError as exc: raise HTTPException(422,str(exc))
 
 @app.get("/v2/cases",dependencies=[Depends(operator_access)])
