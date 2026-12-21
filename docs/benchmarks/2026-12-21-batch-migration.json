@@ -1,0 +1,35 @@
+{
+  "scope": "Synthetic local loopback HTTP; injected client receipt discard after successful response, not a real network outage or customer deployment.",
+  "input": {
+    "valid": true,
+    "records": 1000,
+    "unique_records": 900,
+    "exact_duplicates": 100,
+    "errors": []
+  },
+  "first_acknowledged": 882,
+  "first_unknown": 18,
+  "replay_acknowledged": 900,
+  "first_seconds": 1.661,
+  "replay_seconds": 1.391,
+  "database_counts": {
+    "cases": 900,
+    "intake_receipts": 900,
+    "shadow_jobs": 900,
+    "case_events": 902,
+    "notification_outbox": 1,
+    "review_decisions": 1
+  },
+  "integrity": "ok",
+  "checks": {
+    "preflight_valid": true,
+    "received_expected_acknowledgments": true,
+    "replay_all_acknowledged": true,
+    "same_case_ids_after_replay": true,
+    "conflict_rejected": true,
+    "resolved_case_preserved": true,
+    "exact_database_counts": true,
+    "sqlite_integrity": true
+  },
+  "passed": true
+}

@@ -11,6 +11,9 @@ class CustomerAppTest(unittest.TestCase):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
             self.assertFalse(app.exception)
             app.sidebar.radio[0].set_value("Customer intake").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any(x.label=="Source namespace" for x in app.text_input))
+            self.assertEqual(len(app.get("file_uploader")),1)
             app.text_area[0].set_value("Please refund my payment")
             app.button[0].click().run()
             self.assertFalse(app.exception)
@@ -74,6 +77,7 @@ class CustomerAppTest(unittest.TestCase):
             self.assertFalse(first.exception)
             select_page(first,"Customer intake")
             self.assertEqual(len(first.text_area),0)
+            self.assertEqual(len(first.get("file_uploader")),0)
             for _ in range(2):
                 button(first,"Submit request").click().run()
                 self.assertFalse(first.exception)
