@@ -2,13 +2,16 @@ import os, sqlite3, uuid
 from contextlib import closing
 import streamlit as st
 import lifecycle as lc
+import public_demo
 from triage import CATEGORIES
 
 def main():
     st.set_page_config(page_title="Relay | Forward Deployed Engineering",layout="wide")
-    db=os.environ.get("FDE_DB","tickets.sqlite")
+    hosted=public_demo.enabled()
+    # The hosted browser never opens the shared database or uses service credentials.
+    db=public_demo.workspace(st.session_state).path if hosted else os.environ.get("FDE_DB","tickets.sqlite")
     import secrets
-    password=os.environ.get("RELAY_OPERATOR_PASSWORD")
+    password=None if hosted else os.environ.get("RELAY_OPERATOR_PASSWORD")
     if password and not st.session_state.get("operator_authenticated"):
         st.title("Relay — Operator sign in")
         with st.form("signin"):
@@ -22,12 +25,22 @@ def main():
     if password and st.sidebar.button("Sign out"):
         st.session_state.pop("operator_authenticated",None)
         st.rerun()
-    if not password:
+    if hosted:
+        st.sidebar.success("Public sandbox · session-local synthetic data")
+        if st.sidebar.button("Reset my demo",key="public_reset"):
+            public_demo.reset(st.session_state)
+            st.rerun()
+    elif not password:
         st.sidebar.warning("Unauthenticated demo: synthetic data only")
     st.sidebar.title("Relay")
     st.sidebar.caption("Forward Deployed Engineering · customer delivery lab")
     page=st.sidebar.radio("Workspace",["Overview","Customer configuration","Customer intake","Review queue","Resolution desk","Escalations","Notifications","CRM integration","Audit trail","AI quality","Impact lab","Deployment & demo"])
-    st.sidebar.caption("Local trusted operator • synthetic demo")
+    st.sidebar.caption("No external sends · disposable session" if hosted else "Local trusted operator • synthetic demo")
+    if hosted:
+        import re
+        deployed=os.environ.get("RENDER_GIT_COMMIT","")
+        if re.fullmatch(r"[0-9a-f]{40}",deployed):
+            st.sidebar.caption("Deployed commit: "+deployed[:12])
     def rows(sql):
         with closing(lc.connect(db)) as c: return [dict(r) for r in c.execute(sql)]
     def refresh(): st.rerun()
@@ -46,13 +59,15 @@ def main():
         st.header("Relay — Forward Deployed Engineering")
         st.write("A support operations pilot: turn customer requests into reviewed, assigned and resolved cases, with an audit trail and measurable acceptance criteria.")
         st.info("Synthetic demo only. No real customer data, live provider credentials or paid services are needed.")
+        if hosted:
+            st.caption("This browser has its own temporary workspace. Choose preset examples, approve and resolve cases, send mock notifications, and sync to a mock CRM. Reset affects only this session; data may disappear on reconnect or restart.")
         st.subheader("Start here")
         st.markdown("**1. Configure** a customer pilot. **2. Load** three sample tickets. **3. Review** and assign. **4. Resolve** cases. **5. Inspect** notification, CRM, audit and impact workspaces.")
         import demo_scenario
         left,right=st.columns(2)
         with left:
             if st.button("Load three sample tickets",key="overview_load_samples"):
-                act(demo_scenario.load_samples,db)
+                act(public_demo.load_samples if hosted else demo_scenario.load_samples,db)
             st.caption("Safe to repeat; existing cases and their decisions are preserved.")
         with right:
             if st.button("Run isolated acceptance demo",key="overview_run_demo"):
@@ -76,8 +91,14 @@ def main():
     elif page=="Customer configuration":
         st.caption("Configure a single-organization pilot. Use synthetic details in public demo mode.")
         with st.form("pilot_config"):
-            organization=st.text_input("Organization",value=config["organization"] if config else "")
-            owner=st.text_input("Pilot owner",value=config["owner"] if config else "")
+            if hosted:
+                organization=st.selectbox("Fictional organization",public_demo.ORGANIZATIONS,
+                    index=public_demo.ORGANIZATIONS.index(config["organization"]) if config else 0)
+                owner=st.selectbox("Pilot owner",public_demo.OWNERS,
+                    index=public_demo.OWNERS.index(config["owner"]) if config else 0)
+            else:
+                organization=st.text_input("Organization",value=config["organization"] if config else "")
+                owner=st.text_input("Pilot owner",value=config["owner"] if config else "")
             sla=st.number_input("Resolution target (hours)",1,720,config["sla_hours"] if config else 24)
             volume=st.number_input("Expected monthly tickets",0,1000000,config["monthly_volume"] if config else 1000)
             if st.form_submit_button("Save configuration"):
@@ -90,10 +111,16 @@ def main():
                     st.rerun()
         if config: st.success("Pilot configuration saved.")
     elif page=="Customer intake":
-        st.caption("Submit a request as a customer in this local demo.")
+        st.caption("Submit a fixed synthetic request as a customer." if hosted else "Submit a request as a customer in this local demo.")
         with st.form("intake",clear_on_submit=True):
-            message=st.text_area("Describe your issue")
-            if st.form_submit_button("Submit request"): act(lc.intake,db,uuid.uuid4().hex[:12],message)
+            if hosted:
+                sample=st.selectbox("Synthetic customer issue",list(public_demo.SAMPLE_MESSAGES),
+                                    format_func=lambda k: public_demo.SAMPLE_MESSAGES[k])
+                if st.form_submit_button("Submit request"): act(public_demo.submit_sample,db,sample)
+                st.caption("Each sample represents one stable integration event; repeating it does not create another ticket.")
+            else:
+                message=st.text_area("Describe your issue")
+                if st.form_submit_button("Submit request"): act(lc.intake,db,uuid.uuid4().hex[:12],message)
         st.dataframe(rows("SELECT id,message,status FROM cases ORDER BY created DESC"))
     elif page=="Review queue":
         for r in rows("SELECT * FROM cases WHERE status='pending'"):
@@ -132,7 +159,11 @@ def main():
                             f"#{v}: {by_id[v]['category']} ({by_id[v]['source']})")
                     st.caption("Selection links the evidence to your decision; category still requires human approval.")
                 cat=st.selectbox("Assign category",CATEGORIES,index=CATEGORIES.index(r["prediction"]),key="cat"+r["id"])
-                owner=st.text_input("Assigned operator",value=config["owner"] if config else "Demo operator",key="owner"+r["id"])
+                if hosted:
+                    owner=st.selectbox("Assigned operator",public_demo.OWNERS,
+                        index=public_demo.OWNERS.index(config["owner"]) if config else 0,key="owner"+r["id"])
+                else:
+                    owner=st.text_input("Assigned operator",value=config["owner"] if config else "Demo operator",key="owner"+r["id"])
                 if st.button("Approve and route",key="a"+r["id"]):
                     act(lc.approve,db,r["id"],cat,owner,suggestion_id=chosen)
         if not s["pending"]: st.info("No pending requests.")
@@ -141,7 +172,9 @@ def main():
             with st.container(border=True):
                 st.write(r["category"],r["message"])
                 st.caption("Assigned operator: "+(r["owner"] or "Unassigned legacy case"))
-                answer=st.text_area("Resolution",key="r"+r["id"])
+                answer=(st.selectbox("Synthetic resolution",public_demo.RESOLUTIONS,key="r"+r["id"],
+                                     index=CATEGORIES.index(r["category"])) if hosted else
+                        st.text_area("Resolution",key="r"+r["id"]))
                 if st.button("Resolve request",key="b"+r["id"]): act(lc.resolve,db,r["id"],answer)
         if not s["routed"]: st.info("No routed requests.")
         st.dataframe(rows("SELECT id,category,resolution,resolved FROM cases WHERE status='resolved'"))
@@ -157,7 +190,7 @@ def main():
         st.dataframe(data)
         st.caption("Manual scan; resolved cases remain visible as historical records.")
     elif page=="Notifications":
-        st.caption("Operator-triggered webhook delivery; use synthetic data only.")
+        st.caption("Local mock notification receipts." if hosted else "Operator-triggered webhook delivery; use synthetic data only.")
         data=rows("SELECT * FROM notification_outbox")
         st.dataframe(data)
         import delivery
@@ -184,7 +217,15 @@ def main():
         if history:
             st.subheader("Reconciliation history")
             st.dataframe(history)
-        if os.environ.get("RELAY_WEBHOOK_URL") and password and data:
+        if hosted:
+            accepted={r["case_id"] for r in delivery.receipts(db) if r["status"]=="accepted"}
+            unsent=[r["case_id"] for r in data if r["case_id"] not in accepted]
+            st.info("Mock receiver only. No external messages will be delivered.")
+            if unsent:
+                key=st.selectbox("Synthetic notification",unsent)
+                if st.button("Send to mock receiver"):
+                    act(public_demo.mock_notification,db,key)
+        elif os.environ.get("RELAY_WEBHOOK_URL") and password and data:
             key=st.selectbox("Notification", [r["case_id"] for r in data])
             consent=st.checkbox("Send this synthetic resolution to the configured webhook")
             if st.button("Deliver or retry",disabled=not consent):
@@ -203,7 +244,12 @@ def main():
         st.dataframe(data)
         pending=[r["id"] for r in data if not r["external_id"]]
         st.metric("Unsynchronized cases",len(pending))
-        if pending and password and os.environ.get("RELAY_CRM_URL"):
+        if hosted:
+            st.info("Mock CRM only. No customer records leave this session.")
+            if pending:
+                key=st.selectbox("Synthetic case to synchronize",pending)
+                if st.button("Sync to mock CRM"): act(public_demo.mock_crm,db,key)
+        elif pending and password and os.environ.get("RELAY_CRM_URL"):
             key=st.selectbox("Case to synchronize",pending)
             consent=st.checkbox("Send synthetic case metadata to configured CRM")
             if st.button("Synchronize",disabled=not consent):
@@ -314,9 +360,11 @@ def main():
             st.info("No full benchmark snapshot packaged with this version.")
         if st.button("Load three synthetic demo tickets"):
             from demo_scenario import load_samples
-            act(load_samples,db)
+            act(public_demo.load_samples if hosted else load_samples,db)
         st.write("Demo: load tickets, approve in Review queue, resolve in Resolution desk, export outbox, inspect Impact lab.")
-        st.warning("No individual customer authentication or verified production hosting. Webhook delivery requires configuration. Operator ownership is a label, not an authenticated individual account.")
+        st.warning("No individual customer authentication or verified production hosting. "
+                   + ("Public sandbox uses mock receivers only. " if hosted else "Webhook delivery requires configuration. ")
+                   + "Operator ownership is a label, not an authenticated individual account.")
 
 if __name__ == '__main__':
     main()

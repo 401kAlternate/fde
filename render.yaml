@@ -4,7 +4,8 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT
+    startCommand: python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
     envVars:
-      - key: FDE_DB
-        value: /tmp/tickets.sqlite
+      - key: RELAY_PUBLIC_DEMO
+        value: "1"

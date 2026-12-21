@@ -45,6 +45,75 @@ class CustomerAppTest(unittest.TestCase):
                 self.assertFalse(app.exception)
             self.assertEqual(lc.summary(os.environ["FDE_DB"])["pending"],3)
 
+    def test_hosted_sandbox_full_journey_with_isolated_sessions(self):
+        import lifecycle as lc
+        import delivery
+        import crm_sync
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{
+            "RENDER":"true","RELAY_PUBLIC_DEMO":"0","FDE_DB":os.path.join(d,"private.sqlite"),
+            "RELAY_OPERATOR_PASSWORD":"secret","OPENAI_API_KEY":"fake","OPENAI_MODEL":"fake",
+            "RELAY_WEBHOOK_URL":"https://invalid.example","RELAY_CRM_URL":"https://invalid.example",
+            "RELAY_SHADOW_ASYNC":"1","RENDER_GIT_COMMIT":"a"*40,
+        }), patch("urllib.request.build_opener",side_effect=AssertionError("Unexpected network call")):
+            private=os.environ["FDE_DB"]
+            lc.intake(private,"private","do not show")
+            entry=str(Path(__file__).resolve().parents[1] / "dashboard.py")
+            first=AppTest.from_file(entry).run()
+            second=AppTest.from_file(entry).run()
+            button=lambda app,label: next(b for b in app.button if b.label==label)
+            select_page=lambda app,page: app.sidebar.radio[0].set_value(page).run()
+            self.assertFalse(first.exception)
+            self.assertFalse(second.exception)
+            self.assertTrue(any("Deployed commit: aaaaaaaaaaaa" in c.value for c in first.sidebar.caption))
+            db1=first.session_state["relay_public_workspace"].path
+            db2=second.session_state["relay_public_workspace"].path
+            self.assertNotEqual(db1,db2)
+            select_page(first,"Customer configuration")
+            self.assertEqual(len(first.text_input),0)
+            button(first,"Save configuration").click().run()
+            self.assertFalse(first.exception)
+            select_page(first,"Customer intake")
+            self.assertEqual(len(first.text_area),0)
+            for _ in range(2):
+                button(first,"Submit request").click().run()
+                self.assertFalse(first.exception)
+            self.assertEqual(lc.summary(db1)["pending"],1)
+            self.assertEqual(lc.summary(db2)["pending"],0)
+            select_page(first,"Review queue")
+            self.assertEqual(len(first.text_input),0)
+            self.assertFalse(any(b.label=="Generate AI suggestion" for b in first.button))
+            button(first,"Approve and route").click().run()
+            self.assertFalse(first.exception)
+            select_page(first,"Resolution desk")
+            self.assertEqual(len(first.text_area),0)
+            button(first,"Resolve request").click().run()
+            self.assertFalse(first.exception)
+            select_page(first,"Notifications")
+            button(first,"Send to mock receiver").click().run()
+            self.assertFalse(first.exception)
+            self.assertEqual(delivery.receipts(db1)[0]["status"],"accepted")
+            select_page(first,"CRM integration")
+            button(first,"Sync to mock CRM").click().run()
+            self.assertFalse(first.exception)
+            self.assertTrue(crm_sync.records(db1)[0]["external_id"].startswith("mock-crm-"))
+            for page in ["Escalations","Audit trail","AI quality","Impact lab","Deployment & demo","Overview"]:
+                select_page(first,page)
+                self.assertFalse(first.exception)
+            button(first,"Load three sample tickets").click().run()
+            self.assertEqual(lc.summary(db1)["resolved"],1)
+            self.assertEqual(lc.summary(db1)["pending"],2)
+            next(b for b in first.sidebar.button if b.label=="Reset my demo").click().run()
+            self.assertFalse(first.exception)
+            reset_path=first.session_state["relay_public_workspace"].path
+            self.assertNotEqual(reset_path,db1)
+            self.assertFalse(Path(db1).exists())
+            self.assertEqual(lc.summary(reset_path)["pending"],0)
+            self.assertEqual(lc.summary(db2)["pending"],0)
+            self.assertEqual(lc.get(private,"private")["message"],"do not show")
+            self.assertEqual(lc.summary(private)["pending"],1)
+            first.session_state["relay_public_workspace"].close()
+            second.session_state["relay_public_workspace"].close()
+
     def test_operator_gate(self):
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"FDE_DB":os.path.join(d,"test.sqlite"),"RELAY_OPERATOR_PASSWORD":"test-secret"}):
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
