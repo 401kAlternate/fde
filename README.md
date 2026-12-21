@@ -105,6 +105,7 @@ python worker_benchmark.py --cases 1000 --workers 4
 
 ## Repository guide
 
+- **[Relay FDE Wiki](docs/wiki/Home.md):** 17 linked pages for users, engineers, contributors and hiring teams. [Native Wiki publishing instructions](docs/wiki-publishing.md).
 - **Recruiters:** [Five-minute recruiter brief](docs/recruiter-brief.md) and [interview demonstration](docs/interview-release.md).
 - **Operators:** [Getting started](docs/getting-started.md), [hosted sandbox](docs/hosted-demo.md) and [runbook](docs/runbook.md).
 - **Engineers:** `customer_app.py` (UI), `api.py` (REST), `lifecycle.py` (workflow), `storage.py` (migrations), `job_queue.py` / `shadow_worker.py` (durable shadow inference), `delivery.py` / `crm_sync.py` (integration adapters), `fixtures/` (synthetic labeled data), `tests/` (regressions).
