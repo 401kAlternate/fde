@@ -11,6 +11,8 @@ Relay turns a fictional customer's support process into a working application: i
 
 ## Try it in five minutes
 
+**Hosted recruiter sandbox:** [Public demo deployment and five-minute walkthrough](docs/hosted-demo.md). Render source is included; a verified live URL is not yet recorded here. Public mode uses an independent temporary workspace for each session, preset sample data and mock notification/CRM receivers; no live credentials or customer data. The local launch options below also work without paid accounts.
+
 **Option A — Docker Compose** (Docker Desktop or Docker Engine with Compose v2):
 
 ```sh
@@ -104,14 +106,14 @@ python worker_benchmark.py --cases 1000 --workers 4
 ## Repository guide
 
 - **Recruiters:** [Five-minute recruiter brief](docs/recruiter-brief.md) and [interview demonstration](docs/interview-release.md).
-- **Operators:** [Getting started](docs/getting-started.md) and [runbook](docs/runbook.md).
+- **Operators:** [Getting started](docs/getting-started.md), [hosted sandbox](docs/hosted-demo.md) and [runbook](docs/runbook.md).
 - **Engineers:** `customer_app.py` (UI), `api.py` (REST), `lifecycle.py` (workflow), `storage.py` (migrations), `job_queue.py` / `shadow_worker.py` (durable shadow inference), `delivery.py` / `crm_sync.py` (integration adapters), `fixtures/` (synthetic labeled data), `tests/` (regressions).
 - **Reviewers:** [Scaling roadmap](docs/scaling-roadmap.md), [quality decisions](docs/shadow-classifier.md), [production boundary](#production-readiness-and-limitations).
 - **Contributors:** [Contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md), [MIT license](LICENSE).
 
 ## Production readiness and limitations
 
-**GO:** local synthetic demo and controlled portfolio review. **NO-GO:** production customer rollout.
+**GO:** local synthetic demo and controlled portfolio review; public sandbox source is ready for hosting verification. **NO-GO:** production customer rollout.
 
 Representative, independently labeled data, actual customer discovery/sign-off and measured adoption/ROI are outstanding. Live Render and live external integration verification, individual identity and tenant isolation, PostgreSQL/multi-host durability, backup/restore tests and production monitoring remain gaps. The API supports scoped tokens; the optional browser password is a shared gate, not individual identity. No external messages or live LLM calls occur in the default demo. For authorized staging experiments, set secrets in the environment and use trusted HTTPS endpoints, synthetic data and explicit operator consent; read the [runbook](docs/runbook.md) first.
 
