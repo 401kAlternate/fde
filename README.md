@@ -105,6 +105,7 @@ python worker_benchmark.py --cases 1000 --workers 4
 
 ## Repository guide
 
+- **[FDE Project 003 — CRM integration outage recovery](docs/case-003-crm-recovery.md):** durable attempt ledger, operator reconciliation, bounded retries and 100-case real loopback HTTP fault drill.
 - **[FDE Project 002 — Retry-safe backlog migration](docs/case-002-backlog-migration.md):** deployable local CSV import, dry-run validation, scoped API, reconciliation and 1,000-record synthetic cutover evidence.
 - **[Relay FDE Wiki](docs/wiki/Home.md):** 17 linked pages for users, engineers, contributors and hiring teams. [Native Wiki publishing instructions](docs/wiki-publishing.md).
 - **Recruiters:** [Five-minute recruiter brief](docs/recruiter-brief.md) and [interview demonstration](docs/interview-release.md).

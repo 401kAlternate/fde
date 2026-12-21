@@ -1,0 +1,30 @@
+{
+  "scope": "synthetic localhost HTTP; non-idempotent SQLite receiver; deliberately closed connections",
+  "cases": 100,
+  "initial_acknowledged": 60,
+  "initial_receiver_records": 80,
+  "uncertain": 40,
+  "blocked_blind_retries": 40,
+  "verified_received": 20,
+  "verified_absent_then_retried": 20,
+  "final_local_synced": 100,
+  "final_receiver_records": 100,
+  "duplicate_receiver_records": 0,
+  "http_requests": 120,
+  "receipt_replays": 100,
+  "integrity": "ok",
+  "audited_reconciliations": 40,
+  "duration_seconds": 0.445,
+  "checks": {
+    "first_acknowledgments": true,
+    "uncertain_count": true,
+    "receiver_committed_before_recovery": true,
+    "all_blind_retries_blocked": true,
+    "verified_received_and_absent": true,
+    "all_synced_and_matching": true,
+    "no_duplicate_receiver_records": true,
+    "receipt_replays_no_http": true,
+    "audit_and_integrity": true
+  },
+  "passed": true
+}

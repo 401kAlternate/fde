@@ -262,9 +262,36 @@ def main():
         import crm_sync
         data=crm_sync.records(db)
         st.caption("Resolved case metadata only; no customer message or resolution text.")
+        if "crm_result" in st.session_state:
+            st.warning(st.session_state.pop("crm_result"))
         st.dataframe(data)
-        pending=[r["id"] for r in data if not r["external_id"]]
-        st.metric("Unsynchronized cases",len(pending))
+        pending=[r["id"] for r in data if r["retry_eligible"]]
+        uncertain=[r for r in data if r["state"]=="review_required"]
+        counts=st.columns(3)
+        counts[0].metric("Unsynchronized cases",sum(r["state"]!="synced" for r in data))
+        counts[1].metric("Verification required",len(uncertain))
+        counts[2].metric("Retry exhausted",sum(r["state"]=="retry_exhausted" for r in data))
+        if uncertain:
+            st.warning("CRM outcome uncertain: no retry until authoritative receiver verification.")
+            st.dataframe(uncertain)
+            eligible=[r for r in uncertain if r["attempt_status"] in crm_sync.UNCERTAIN]
+            if password and eligible:
+                key,attempt,prior=st.selectbox("CRM attempt to verify",
+                    [(r["id"],r["attempt"],r["attempt_status"]) for r in eligible],
+                    format_func=lambda r: f"{r[0]} / attempt {r[1]} / {r[2]}")
+                with st.form(f"crm-verify:{key}:{attempt}:{prior}"):
+                    outcome=st.radio("Verified CRM receiver outcome",["received","not_received"])
+                    external=st.text_input("Verified external CRM ID (only if received)",max_chars=256)
+                    evidence=st.text_input("Non-sensitive CRM verification reference",max_chars=256)
+                    confirmed=st.checkbox("I verified the CRM receiver and confirmed the previous sender is stopped")
+                    if st.form_submit_button("Record verified CRM outcome"):
+                        act(crm_sync.reconcile,db,key,attempt,prior,outcome,evidence,
+                            external_id=external or None,sender_stopped=confirmed)
+            elif not hosted:
+                st.info("CRM reconciliation requires an operator password.")
+        with st.expander("CRM attempt and verification history"):
+            st.dataframe(crm_sync.attempts(db))
+            st.dataframe(crm_sync.reconciliations(db))
         if hosted:
             st.info("Mock CRM only. No customer records leave this session.")
             if pending:
@@ -277,9 +304,12 @@ def main():
                 try:
                     crm_sync.sync(db,key)
                     st.rerun()
+                except crm_sync.SyncBlocked as exc:
+                    st.session_state["crm_result"]=str(exc)
+                    st.rerun()
                 except Exception:
-                    st.error("CRM synchronization failed; verify endpoint and retry.")
-        else: st.info("Requires unsynchronized cases, operator password and configured CRM endpoint.")
+                    st.error("CRM attempt could not be finalized; refresh and verify receiver state before any retry.")
+        else: st.info("Requires retry-eligible cases, operator password and configured CRM endpoint.")
     elif page=="Audit trail":
         st.caption("Transactional lifecycle events recorded after this feature was installed; not a tamper-proof security log.")
         st.dataframe(rows("SELECT * FROM case_events ORDER BY event_id DESC"))
