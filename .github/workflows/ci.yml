@@ -16,6 +16,8 @@ jobs:
         run: |
           set -o pipefail
           python recruiter_check.py --source-ref "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify customer SLA-change interview rehearsal
+        run: python interview_lab.py
       - name: Run isolated FDE acceptance walkthrough
         run: python demo_scenario.py
       - run: python app.py evaluate evaluation.csv

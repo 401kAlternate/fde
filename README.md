@@ -24,6 +24,8 @@ MCA graduate with a customer-operations and marketing automation background, tra
 | 15 minutes | [Use the hands-on interview rubric](docs/hiring-review.md#15-minute-working-session) — practical assessment, not a résumé checklist |
 | Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) · [Architecture](#architecture) |
 
+**Technical interview:** [Live coding and customer change lab](docs/interview-lab.md). Run a 24-hour to 8-hour SLA rehearsal using the real lifecycle and escalation code; the optional candidate-authored extension has an executable acceptance checker.
+
 ## Four customer scenarios, four verified engineering deliverables
 
 **4/4 case exercises passed on December 22, 2026.** The AI quality gate itself failed, so production promotion remains blocked. [Inspect the actual rerun](docs/recruiter-evidence.md).
