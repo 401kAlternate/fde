@@ -1,6 +1,6 @@
 # Hiring review — Sushant Gandhi | Forward Deployed Engineering
 
-**Recruitment contact:** [sushantgandhi18k@gmail.com](mailto:sushantgandhi18k@gmail.com) · [GitHub](https://github.com/401kAlternate)
+**Recruitment contact:** [sushantgandhi18k@gmail.com](mailto:sushantgandhi18k@gmail.com) · [GitHub](https://github.com/401kAlternate) · [Open the live recruiter sandbox](https://fde-ctox.onrender.com/)
 
 **Role target:** Associate / Junior FDE, Applied AI Engineer, AI Solutions Engineer. Based in India; remote preferred, open to relocation within India.
 
@@ -14,10 +14,10 @@
 | Can integrate systems and migrate imperfect data | [1,000-row local HTTP cutover, 900 unique cases](case-002-backlog-migration.md) |
 | Can debug and recover safely | [CRM outage exercise: 100 matching records, 0 duplicates](case-003-crm-recovery.md) |
 | Can evaluate an AI deployment and say no | [105 paired examples, shadow-only HOLD](case-004-ai-release-decision.md) |
-| Can make engineering work reproducible | [4/4 case exercises recorded](recruiter-evidence.md) and [110-test verified CI release](https://github.com/401kAlternate/fde/actions/runs/50790677644) |
+| Can make engineering work reproducible | [4/4 case exercises recorded](recruiter-evidence.md) and [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) |
 | Can explain a scaling and handover path | [Scaling roadmap](scaling-roadmap.md), [operator runbook](runbook.md), [system architecture](../README.md#architecture) |
 
-The verified 110-test CI release recorded December 21 is separate from the December 22 local exercise rerun. CI does not establish public-host acceptance or production readiness. The synthetic AI quality gate was not met; the system keeps human approval and denies production promotion.
+The verified December 22 CI run passed 116 tests and all four exercises on PR #19 before merge. The [limited public browser smoke test](hosted-demo.md#open-the-public-application) separately verified live navigation, sample intake and the isolated acceptance demo. Neither establishes production readiness. The synthetic AI quality gate was not met; the system keeps human approval and denies production promotion.
 
 ## 15-minute working session
 
@@ -56,6 +56,6 @@ Use a Python 3.12 virtual environment. The exercises use temporary synthetic dat
 
 ## What is not established
 
-No paid customer rollout, independently assessed candidate interview performance, measured customer ROI, production multi-tenant security, or verified public hosting is claimed. The next meaningful test is a hiring team's live working session or an approved real-customer pilot. Sushant's portfolio was developed with AI assistance; ask him to explain what he contributed, what he learned, and what he can change without assistance.
+No paid customer rollout, independently assessed candidate interview performance, measured customer ROI, production multi-tenant security, or full public-host lifecycle and independent session-isolation validation is claimed. The next meaningful test is a hiring team's live working session or an approved real-customer pilot. Sushant's portfolio was developed with AI assistance; ask him to explain what he contributed, what he learned, and what he can change without assistance.
 
 For hiring discussions or to request a live walkthrough, [email Sushant](mailto:sushantgandhi18k@gmail.com).

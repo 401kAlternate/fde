@@ -2,7 +2,7 @@
 
 Sushant Gandhi is a customer-operations professional transitioning to FDE through an AI-assisted, independently developed synthetic support-operations case. The project shows customer discovery, technical delivery, risk decisions and measurable test evidence—not a paid deployment.
 
-**Candidate:** Sushant Gandhi · MCA · customer-operations background · open to associate/junior FDE and AI solutions roles in India or remote from India. [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [15-minute working session](hiring-review.md) · [No-install execution snapshot](recruiter-evidence.md).
+**Candidate:** Sushant Gandhi · MCA · customer-operations background · open to associate/junior FDE and AI solutions roles in India or remote from India. [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [15-minute working session](hiring-review.md) · [No-install execution snapshot](recruiter-evidence.md) · [Open the live recruiter sandbox](https://fde-ctox.onrender.com/).
 
 ## Four FDE delivery cases
 
@@ -17,9 +17,10 @@ Each case is an independent synthetic customer scenario with real software and t
 
 ## Recruiter fast path
 
-1. [Read the recorded 4/4 engineering case results](recruiter-evidence.md). The AI quality gate failed, so the chosen release decision is HOLD.
-2. Run `python -m pip install -r requirements-api.txt` and `python recruiter_check.py` from the repository root. No external credentials are needed. The first loopback setup may take a moment.
-3. Use the [interview scorecard](hiring-review.md#15-minute-working-session) to evaluate the candidate directly.
+1. [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) and select **Run isolated acceptance demo** (no account; Render may need to wake up).
+2. [Read the recorded 4/4 engineering case results](recruiter-evidence.md). The AI quality gate failed, so the chosen release decision is HOLD.
+3. Run `python -m pip install -r requirements-api.txt` and `python recruiter_check.py` from the repository root. No external credentials are needed. The first loopback setup may take a moment.
+4. Use the [interview scorecard](hiring-review.md#15-minute-working-session) to evaluate the candidate directly.
 
 ## Start here in five minutes
 
@@ -31,9 +32,10 @@ Each case is an independent synthetic customer scenario with real software and t
 
 ## Engineering evidence and decision
 
+- [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) verified 116 automated tests, all four recruiter cases, and the Docker full-stack smoke on PR #19 head `edae8f5`; merged to main. [Public browser smoke check](hosted-demo.md#open-the-public-application) is separately documented.
 - [CI run 50790677644](https://github.com/401kAlternate/fde/actions/runs/50790677644) verified **110 automated tests** on main commit `232a939` (December 21, 2026), including the isolated acceptance walkthrough, worker and concurrent HTTP smoke checks, container smoke and full-stack Docker Compose smoke. This is CI evidence, not public-host or customer acceptance.
 - Python, FastAPI, Streamlit, SQLite/WAL, scoped REST credentials, Docker, GitHub Actions, outbox, human decision provenance, shadow-mode evaluation, transactional job queue and lease fencing.
 - 12 browser workspaces; local single-organization pilot, optional external LLM suggestions with explicit operator consent, mocked integration transports.
-- GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and live cloud verification are outstanding. No measured customer savings or production availability claim.
+- GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and full hosted lifecycle and isolation validation are outstanding. No measured customer savings or production availability claim.
 
 The strongest interview conversation is why each design trade-off was made, how a failure was tested, and when customer evidence would justify scaling. Describe the AI-assisted nature of the development honestly.

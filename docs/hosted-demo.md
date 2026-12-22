@@ -2,15 +2,21 @@
 
 **Purpose:** a zero-credential, interactive synthetic demonstration, not a real customer environment. The local Docker/Python pilot remains available for engineering evaluation.
 
+## Open the public application
+
+[Open the live recruiter sandbox](https://fde-ctox.onrender.com/). Free-tier Render can take a minute to wake up; wait for Streamlit rather than entering credentials.
+
+**Observed on December 22, 2026:** GitHub deployment history linked this URL to main commit `1c119f77b7dbe9e5435a82969db132a4066f6c74`. In the browser, the app reported commit `1c119f77b7db`, displayed the public-mode marker and all 12 workspace choices, and the isolated acceptance demo returned **all checks passed**. Loading the three sample tickets yielded three pending cases, and the Review queue listed the three tickets with rule and shadow suggestions. This is a limited live UI smoke test, not a measured uptime, cross-session isolation, live external integration or full manual lifecycle test. Later auto-deploys may display a different commit. The complete local CI suite is independently verified in [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144).
+
 ## Deploy to Render
 
 The root `render.yaml` declares a free Python web service for the Streamlit application with `RELAY_PUBLIC_DEMO=1` and a liveness health check. In Render, create or sync a Blueprint from the GitHub repository. An existing Render web service running `dashboard.py` also automatically selects public mode on deployments where Render provides its standard `RENDER=true` runtime flag. It is not necessary to expose the FastAPI service publicly. If using another host, explicitly set `RELAY_PUBLIC_DEMO=1` before serving the browser application.
 
-Render's Blueprint configuration is source code, not evidence that an account has actually deployed it. Once deployed, verify the service's real URL and the displayed commit before sharing it.
+Render's Blueprint configuration is source code, not proof of an actual deployment. Recheck the real URL and displayed commit after every redeploy.
 
 ## Recruiter walkthrough (five minutes, no login or installation)
 
-1. Open the hosted Streamlit application. Verify the side navigation says **Public sandbox · session-local synthetic data**.
+1. [Open the live recruiter sandbox](https://fde-ctox.onrender.com/). Verify the side navigation says **Public sandbox · session-local synthetic data**.
 2. Choose **Customer configuration** and select a fictional organization and owner; configure SLA and volume.
 3. Select **Customer intake**, choose a preset sample and submit; repeat the exact sample to demonstrate integration retry idempotency. Alternatively load all three examples from Overview with one click.
 4. Choose **Review queue**, inspect the rule and offline shadow prediction, choose a category and assign a preset demo operator.
@@ -34,4 +40,4 @@ The same host can still run local-mode code in a separate process if explicitly 
 - Resolve a sample, inspect mock notification and CRM receipts, then reset only your session.
 - Check the latest CI run (full suite and local Compose). CI does not certify public host capacity or production readiness.
 
-See [the Render environment documentation](https://render.com/docs/environment-variables) for hosting-provided flags. The repository tracks the deployable source; the live service URL and acceptance must be separately verified.
+See [the Render environment documentation](https://render.com/docs/environment-variables) for hosting-provided flags. The repository tracks the deployable source; re-run live acceptance after each deployment.

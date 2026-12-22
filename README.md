@@ -15,14 +15,14 @@ Relay turns a fictional customer's support process into a working application: i
 
 MCA graduate with a customer-operations and marketing automation background, transitioning into FDE through AI-assisted engineering. Relay demonstrates how a customer requirement becomes an implementation, an acceptance test, a deployment decision and a handover.
 
-**Recruiters:** [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [GitHub profile](https://github.com/401kAlternate) · [One-page hiring review](docs/hiring-review.md)
+**Recruiters:** [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [GitHub profile](https://github.com/401kAlternate) · [One-page hiring review](docs/hiring-review.md) · [Open the live recruiter sandbox](https://fde-ctox.onrender.com/)
 
 | Your time | Best next step |
 |---|---|
 | 60 seconds | [Read the recorded four-case evidence](docs/recruiter-evidence.md) — no install, account, or live demo required |
-| 5 minutes | [Read the recruiter brief](docs/recruiter-brief.md) — customer problems, decisions, and verified results |
+| 5 minutes | [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) — try the working support pilot; [recruiter brief](docs/recruiter-brief.md) |
 | 15 minutes | [Use the hands-on interview rubric](docs/hiring-review.md#15-minute-working-session) — practical assessment, not a résumé checklist |
-| Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [Verified CI release](https://github.com/401kAlternate/fde/actions/runs/50790677644) · [Architecture](#architecture) |
+| Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) · [Architecture](#architecture) |
 
 ## Four customer scenarios, four verified engineering deliverables
 
@@ -52,7 +52,7 @@ The single command executes the support acceptance flow, 1,000-row migration, 10
 
 ## Interactive application walkthrough
 
-**Hosted recruiter sandbox:** [Public demo deployment and five-minute walkthrough](docs/hosted-demo.md). Render source is included; a verified live URL is not yet recorded here. Public mode uses an independent temporary workspace for each session, preset sample data and mock notification/CRM receivers; no live credentials or customer data. The local launch options below also work without paid accounts.
+**Hosted recruiter sandbox:** [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) (no login or installation). Render may take a minute to wake up. On December 22, 2026 the public-mode marker, 12-workspace navigation, isolated acceptance checks, three-sample intake and review queue were verified in a browser at displayed commit `1c119f77b7db`. See [scope and five-minute walkthrough](docs/hosted-demo.md). No real customer data, live providers or credentials. The other three cases are reproducible using the terminal runner.
 
 **Option A — Docker Compose** (Docker Desktop or Docker Engine with Compose v2):
 
@@ -129,6 +129,7 @@ The first command needs only Python's standard library. It runs three synthetic 
 
 | Evidence | Recorded result | Scope |
 |---|---|---|
+| [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) | 116 automated tests passed; 4/4 recruiter exercises; container and full-stack Compose smoke succeeded | GitHub Actions on PR #19 head `edae8f5`, December 22; code merged to main. Not production or customer acceptance. |
 | [CI, Project 004 release](https://github.com/401kAlternate/fde/actions/runs/50790677644) | 110 automated tests passed; isolated acceptance, worker and concurrent HTTP checks, container smoke and full-stack Compose smoke succeeded | GitHub Actions on main commit `232a939`, December 21, 2026; not public-host or customer acceptance |
 | [Retry intake](docs/intake-retries.md) | 12 concurrent requests, one persisted case and background job | Local integration test |
 | [Concurrent API benchmark](docs/capacity-benchmark.md) | 10,000 lifecycles, 30,000 HTTP requests, 20 clients, p95 90.8 ms, zero failed requests or lost acknowledged cases | Loopback HTTP and local storage; not live hosting |
@@ -157,9 +158,9 @@ python worker_benchmark.py --cases 1000 --workers 4
 
 ## Production readiness and limitations
 
-**GO:** local synthetic demo and controlled portfolio review; public sandbox source is ready for hosting verification. **NO-GO:** production customer rollout.
+**GO:** local synthetic demo and controlled portfolio review; public sandbox with a verified limited browser smoke check. **NO-GO:** production customer rollout.
 
-Representative, independently labeled data, actual customer discovery/sign-off and measured adoption/ROI are outstanding. Live Render and live external integration verification, individual identity and tenant isolation, PostgreSQL/multi-host durability, backup/restore tests and production monitoring remain gaps. The API supports scoped tokens; the optional browser password is a shared gate, not individual identity. No external messages or live LLM calls occur in the default demo. For authorized staging experiments, set secrets in the environment and use trusted HTTPS endpoints, synthetic data and explicit operator consent; read the [runbook](docs/runbook.md) first.
+Representative, independently labeled data, actual customer discovery/sign-off and measured adoption/ROI are outstanding. Full hosted lifecycle/session-isolation validation, live external integration verification, individual identity and tenant isolation, PostgreSQL/multi-host durability, backup/restore tests and production monitoring remain gaps. The API supports scoped tokens; the optional browser password is a shared gate, not individual identity. No external messages or live LLM calls occur in the default demo. For authorized staging experiments, set secrets in the environment and use trusted HTTPS endpoints, synthetic data and explicit operator consent; read the [runbook](docs/runbook.md) first.
 
 The earlier serial test resolved 100 local cases in 0.363 seconds (p95 5.44 ms); no customer handling or network time was included. Scenario economics are not measured savings. Human approval remains required because the model's release gate is not met.
 
