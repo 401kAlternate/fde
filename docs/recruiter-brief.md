@@ -23,7 +23,7 @@ Each case is an independent synthetic customer scenario with real software and t
 
 ## Engineering evidence and decision
 
-- [CI run 50488671617](https://github.com/401kAlternate/fde/actions/runs/50488671617) verified 70 tests before the intake retry extension, with Docker and operational smoke tests. See the latest CI badge for current release status.
+- [CI run 50790677644](https://github.com/401kAlternate/fde/actions/runs/50790677644) verified **110 automated tests** on main commit `232a939` (December 21, 2026), including the isolated acceptance walkthrough, worker and concurrent HTTP smoke checks, container smoke and full-stack Docker Compose smoke. This is CI evidence, not public-host or customer acceptance.
 - Python, FastAPI, Streamlit, SQLite/WAL, scoped REST credentials, Docker, GitHub Actions, outbox, human decision provenance, shadow-mode evaluation, transactional job queue and lease fencing.
 - 12 browser workspaces; local single-organization pilot, optional external LLM suggestions with explicit operator consent, mocked integration transports.
 - GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and live cloud verification are outstanding. No measured customer savings or production availability claim.
