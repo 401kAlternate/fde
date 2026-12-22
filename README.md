@@ -101,7 +101,7 @@ The first command needs only Python's standard library. It runs three synthetic 
 
 | Evidence | Recorded result | Scope |
 |---|---|---|
-| [CI, PR #9](https://github.com/401kAlternate/fde/actions/runs/50757562784) | 76 automated tests passed; Docker and HTTP/worker smoke succeeded | Prior verified release; latest CI badge above |
+| [CI, Project 004 release](https://github.com/401kAlternate/fde/actions/runs/50790677644) | 110 automated tests passed; isolated acceptance, worker and concurrent HTTP checks, container smoke and full-stack Compose smoke succeeded | GitHub Actions on main commit `232a939`, December 21, 2026; not public-host or customer acceptance |
 | [Retry intake](docs/intake-retries.md) | 12 concurrent requests, one persisted case and background job | Local integration test |
 | [Concurrent API benchmark](docs/capacity-benchmark.md) | 10,000 lifecycles, 30,000 HTTP requests, 20 clients, p95 90.8 ms, zero failed requests or lost acknowledged cases | Loopback HTTP and local storage; not live hosting |
 | [Worker benchmark](docs/background-worker.md) | 1,000 jobs, four local processes, 0.970 s, no dead jobs | Same-host synthetic workload |
