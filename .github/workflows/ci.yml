@@ -12,6 +12,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-api.txt -r requirements.txt
       - run: python -m unittest discover -s tests -v
+      - name: Run all four FDE recruiter exercises and publish evidence
+        run: |
+          set -o pipefail
+          python recruiter_check.py --source-ref "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run isolated FDE acceptance walkthrough
         run: python demo_scenario.py
       - run: python app.py evaluate evaluation.csv
