@@ -22,7 +22,7 @@ MCA graduate with a customer-operations and marketing automation background, tra
 | 60 seconds | [Read the recorded four-case evidence](docs/recruiter-evidence.md) — no install, account, or live demo required |
 | 5 minutes | [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) — try the working support pilot; [recruiter brief](docs/recruiter-brief.md) |
 | 15 minutes | [Use the hands-on interview rubric](docs/hiring-review.md#15-minute-working-session) — practical assessment, not a résumé checklist |
-| Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) · [Architecture](#architecture) |
+| Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) · [Architecture](#architecture) |
 
 **Technical interview:** [Live coding and customer change lab](docs/interview-lab.md). Run a 24-hour to 8-hour SLA rehearsal using the real lifecycle and escalation code; the optional candidate-authored extension has an executable acceptance checker.
 
@@ -54,7 +54,7 @@ The single command executes the support acceptance flow, 1,000-row migration, 10
 
 ## Interactive application walkthrough
 
-**Hosted recruiter sandbox:** [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) (no login or installation). Render may take a minute to wake up. On December 22, 2026 the public-mode marker, 12-workspace navigation, isolated acceptance checks, three-sample intake and review queue were verified in a browser at displayed commit `1c119f77b7db`. See [scope and five-minute walkthrough](docs/hosted-demo.md). No real customer data, live providers or credentials. The other three cases are reproducible using the terminal runner.
+**Hosted recruiter sandbox:** [Open the live recruiter sandbox](https://fde-ctox.onrender.com/) (no login or installation). Render may take a minute to wake up. On December 22, 2026 the public marker, 12-workspace navigation and isolated acceptance demo were verified at displayed commit `1c119f77b7db`; a follow-up at `fde93afed533` manually verified intake, human approval, resolution, mock notification and CRM receipts, audit and two-tab session reset isolation. See [scope and five-minute walkthrough](docs/hosted-demo.md). No real customer data, live providers or credentials. The other three cases are reproducible using the terminal runner.
 
 **Option A — Docker Compose** (Docker Desktop or Docker Engine with Compose v2):
 
@@ -131,6 +131,7 @@ The first command needs only Python's standard library. It runs three synthetic 
 
 | Evidence | Recorded result | Scope |
 |---|---|---|
+| [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) | 123 automated tests passed; 4/4 case exercises; six SLA interview rehearsal checks; full-stack Compose smoke | GitHub Actions on PR #20 head `92c432f`, December 22; merged to main. Not production acceptance. |
 | [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) | 116 automated tests passed; 4/4 recruiter exercises; container and full-stack Compose smoke succeeded | GitHub Actions on PR #19 head `edae8f5`, December 22; code merged to main. Not production or customer acceptance. |
 | [CI, Project 004 release](https://github.com/401kAlternate/fde/actions/runs/50790677644) | 110 automated tests passed; isolated acceptance, worker and concurrent HTTP checks, container smoke and full-stack Compose smoke succeeded | GitHub Actions on main commit `232a939`, December 21, 2026; not public-host or customer acceptance |
 | [Retry intake](docs/intake-retries.md) | 12 concurrent requests, one persisted case and background job | Local integration test |
@@ -160,9 +161,9 @@ python worker_benchmark.py --cases 1000 --workers 4
 
 ## Production readiness and limitations
 
-**GO:** local synthetic demo and controlled portfolio review; public sandbox with a verified limited browser smoke check. **NO-GO:** production customer rollout.
+**GO:** local synthetic demo and controlled portfolio review; public sandbox with a verified one-ticket browser walkthrough and two-tab isolation check. **NO-GO:** production customer rollout.
 
-Representative, independently labeled data, actual customer discovery/sign-off and measured adoption/ROI are outstanding. Full hosted lifecycle/session-isolation validation, live external integration verification, individual identity and tenant isolation, PostgreSQL/multi-host durability, backup/restore tests and production monitoring remain gaps. The API supports scoped tokens; the optional browser password is a shared gate, not individual identity. No external messages or live LLM calls occur in the default demo. For authorized staging experiments, set secrets in the environment and use trusted HTTPS endpoints, synthetic data and explicit operator consent; read the [runbook](docs/runbook.md) first.
+Representative, independently labeled data, actual customer discovery/sign-off and measured adoption/ROI are outstanding. Comprehensive hosted load, security and failure-mode validation, live external integration verification, individual identity and tenant isolation, PostgreSQL/multi-host durability, backup/restore tests and production monitoring remain gaps. The API supports scoped tokens; the optional browser password is a shared gate, not individual identity. No external messages or live LLM calls occur in the default demo. For authorized staging experiments, set secrets in the environment and use trusted HTTPS endpoints, synthetic data and explicit operator consent; read the [runbook](docs/runbook.md) first.
 
 The earlier serial test resolved 100 local cases in 0.363 seconds (p95 5.44 ms); no customer handling or network time was included. Scenario economics are not measured savings. Human approval remains required because the model's release gate is not met.
 

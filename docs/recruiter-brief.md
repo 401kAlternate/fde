@@ -36,10 +36,11 @@ Each case is an independent synthetic customer scenario with real software and t
 
 ## Engineering evidence and decision
 
+- [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) verified 123 automated tests, all four recruiter cases, the six-check SLA rehearsal and full-stack smoke on PR #20 head `92c432f`; merged to main. [One-ticket hosted workflow and two-tab isolation](hosted-demo.md#follow-up-live-acceptance-december-22-2026) separately passed at deployed commit `fde93afed533`.
 - [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) verified 116 automated tests, all four recruiter cases, and the Docker full-stack smoke on PR #19 head `edae8f5`; merged to main. [Public browser smoke check](hosted-demo.md#open-the-public-application) is separately documented.
 - [CI run 50790677644](https://github.com/401kAlternate/fde/actions/runs/50790677644) verified **110 automated tests** on main commit `232a939` (December 21, 2026), including the isolated acceptance walkthrough, worker and concurrent HTTP smoke checks, container smoke and full-stack Docker Compose smoke. This is CI evidence, not public-host or customer acceptance.
 - Python, FastAPI, Streamlit, SQLite/WAL, scoped REST credentials, Docker, GitHub Actions, outbox, human decision provenance, shadow-mode evaluation, transactional job queue and lease fencing.
 - 12 browser workspaces; local single-organization pilot, optional external LLM suggestions with explicit operator consent, mocked integration transports.
-- GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and full hosted lifecycle and isolation validation are outstanding. No measured customer savings or production availability claim.
+- GO for controlled synthetic demonstration. NO-GO for production: representative evaluation, real customer acceptance, live integrations, individual identity, tenant isolation, PostgreSQL/multi-host storage and comprehensive hosted load, security and failure-mode validation are outstanding. No measured customer savings or production availability claim.
 
 The strongest interview conversation is why each design trade-off was made, how a failure was tested, and when customer evidence would justify scaling. Describe the AI-assisted nature of the development honestly.

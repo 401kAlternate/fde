@@ -34,7 +34,7 @@ No dependency installation, API key, external connection or application database
 | Resolved cases missing threshold | 0 | 1 |
 | Resolved-case what-if attainment | 100% | 50% |
 
-The first 24-hour scan produced one escalation. The eight-hour scan added one, and the repeat scan added zero. First-detection thresholds remained 24 and 8 hours respectively. All six checks passed; cases, lifecycle audit events and queued notification records were unchanged. Seven new tests passed locally on December 22, 2026. Re-run locally or inspect CI for fresh evidence.
+The first 24-hour scan produced one escalation. The eight-hour scan added one, and the repeat scan added zero. First-detection thresholds remained 24 and 8 hours respectively. All six checks passed; cases, lifecycle audit events and queued notification records were unchanged. Seven new tests passed locally on December 22, 2026. GitHub [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) independently passed the complete 123-test suite, the four recruiter exercises and this six-check rehearsal on PR #20 before merge.
 
 ### Explain the engineering
 

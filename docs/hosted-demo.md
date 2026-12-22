@@ -8,6 +8,22 @@
 
 **Observed on December 22, 2026:** GitHub deployment history linked this URL to main commit `1c119f77b7dbe9e5435a82969db132a4066f6c74`. In the browser, the app reported commit `1c119f77b7db`, displayed the public-mode marker and all 12 workspace choices, and the isolated acceptance demo returned **all checks passed**. Loading the three sample tickets yielded three pending cases, and the Review queue listed the three tickets with rule and shadow suggestions. This is a limited live UI smoke test, not a measured uptime, cross-session isolation, live external integration or full manual lifecycle test. Later auto-deploys may display a different commit. The complete local CI suite is independently verified in [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144).
 
+### Follow-up live acceptance (December 22, 2026)
+
+At displayed commit `fde93afed533` (the previously verified main code), two fresh tabs of the same browser opened separate Streamlit sessions. The following checks were observed directly in the public UI:
+
+| Check | Observed result |
+|---|---|
+| Separate app sessions | Session A: three pending tickets; newly opened session B: zero |
+| Human approval and routing | A refund sample routed as billing to Demo operator |
+| Resolution | Synthetic resolution recorded; no money moved |
+| Notification | Local mock receipt showed attempt 1 accepted |
+| CRM | Mock external ID and attempt 1 accepted |
+| Lifecycle audit | Intake, approved, resolved events for the same synthetic ticket |
+| Reset isolation | Before reset A: two pending, one resolved, one notification queued; B: three pending, distinct case IDs. Reset A: all four counters zero; B reopened its review queue and retained three cases. |
+
+No live providers were used. This verifies one manual synthetic lifecycle and two independent Streamlit sessions in one browser, not authentication, production tenancy, every fault path, multi-browser/load isolation or uptime. CI on the subsequent interview-lab PR passed [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) including the original four exercises and new six-check SLA rehearsal; the code was merged to main.
+
 ## Deploy to Render
 
 The root `render.yaml` declares a free Python web service for the Streamlit application with `RELAY_PUBLIC_DEMO=1` and a liveness health check. In Render, create or sync a Blueprint from the GitHub repository. An existing Render web service running `dashboard.py` also automatically selects public mode on deployments where Render provides its standard `RENDER=true` runtime flag. It is not necessary to expose the FastAPI service publicly. If using another host, explicitly set `RELAY_PUBLIC_DEMO=1` before serving the browser application.

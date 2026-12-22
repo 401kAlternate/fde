@@ -14,10 +14,10 @@
 | Can integrate systems and migrate imperfect data | [1,000-row local HTTP cutover, 900 unique cases](case-002-backlog-migration.md) |
 | Can debug and recover safely | [CRM outage exercise: 100 matching records, 0 duplicates](case-003-crm-recovery.md) |
 | Can evaluate an AI deployment and say no | [105 paired examples, shadow-only HOLD](case-004-ai-release-decision.md) |
-| Can make engineering work reproducible | [4/4 case exercises recorded](recruiter-evidence.md) and [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) |
+| Can make engineering work reproducible | [4/4 case exercises recorded](recruiter-evidence.md) and [123-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51013936786) |
 | Can explain a scaling and handover path | [Scaling roadmap](scaling-roadmap.md), [operator runbook](runbook.md), [system architecture](../README.md#architecture) |
 
-The verified December 22 CI run passed 116 tests and all four exercises on PR #19 before merge. The [limited public browser smoke test](hosted-demo.md#open-the-public-application) separately verified live navigation, sample intake and the isolated acceptance demo. Neither establishes production readiness. The synthetic AI quality gate was not met; the system keeps human approval and denies production promotion.
+The verified December 22 CI run passed 123 tests, four case exercises and the six-check interview rehearsal on PR #20 before merge. The [public browser follow-up](hosted-demo.md#follow-up-live-acceptance-december-22-2026) separately verified one manually completed synthetic ticket, mock notification and CRM receipts, audit and two-tab reset isolation. Neither establishes production readiness. The synthetic AI quality gate was not met; the system keeps human approval and denies production promotion.
 
 ## 15-minute working session
 
@@ -60,6 +60,6 @@ Use a Python 3.12 virtual environment. The exercises use temporary synthetic dat
 
 ## What is not established
 
-No paid customer rollout, independently assessed candidate interview performance, measured customer ROI, production multi-tenant security, or full public-host lifecycle and independent session-isolation validation is claimed. The next meaningful test is a hiring team's live working session or an approved real-customer pilot. Sushant's portfolio was developed with AI assistance; ask him to explain what he contributed, what he learned, and what he can change without assistance.
+No paid customer rollout, independently assessed candidate interview performance, measured customer ROI, production multi-tenant security, or comprehensive hosted security/load validation is claimed. The next meaningful test is a hiring team's live working session or an approved real-customer pilot. Sushant's portfolio was developed with AI assistance; ask him to explain what he contributed, what he learned, and what he can change without assistance.
 
 For hiring discussions or to request a live walkthrough, [email Sushant](mailto:sushantgandhi18k@gmail.com).
