@@ -2,6 +2,8 @@
 
 Sushant Gandhi is a customer-operations professional transitioning to FDE through an AI-assisted, independently developed synthetic support-operations case. The project shows customer discovery, technical delivery, risk decisions and measurable test evidence—not a paid deployment.
 
+**Candidate:** Sushant Gandhi · MCA · customer-operations background · open to associate/junior FDE and AI solutions roles in India or remote from India. [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [15-minute working session](hiring-review.md) · [No-install execution snapshot](recruiter-evidence.md).
+
 ## Four FDE delivery cases
 
 | Case | Customer requirement | Delivered evidence |
@@ -12,6 +14,12 @@ Sushant Gandhi is a customer-operations professional transitioning to FDE throug
 | [004 — AI rollout decision](case-004-ai-release-decision.md) | Avoid promoting a weak classifier and prioritize scarce human review | 105 paired examples: 41 corrected errors, 6 new errors, synthetic HOLD; tested shadow pause |
 
 Each case is an independent synthetic customer scenario with real software and tests. [GitHub Projects](https://github.com/401kAlternate/fde/projects) contains the delivery work; [CI](https://github.com/401kAlternate/fde/actions/workflows/ci.yml) contains regression evidence.
+
+## Recruiter fast path
+
+1. [Read the recorded 4/4 engineering case results](recruiter-evidence.md). The AI quality gate failed, so the chosen release decision is HOLD.
+2. Run `python -m pip install -r requirements-api.txt` and `python recruiter_check.py` from the repository root. No external credentials are needed. The first loopback setup may take a moment.
+3. Use the [interview scorecard](hiring-review.md#15-minute-working-session) to evaluate the candidate directly.
 
 ## Start here in five minutes
 

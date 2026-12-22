@@ -1,10 +1,12 @@
 # Relay interview release
 
+For a recruiter-first assessment, start with the [hiring review](hiring-review.md) and [recorded 4/4 case walkthrough](recruiter-evidence.md). Run `python recruiter_check.py` after installing `requirements-api.txt` to reproduce the four cases without the browser UI.
+
 ## Demonstration (15 minutes)
 Configure synthetic pilot; load three cases; approve and assign; resolve; inspect escalation, notification, CRM, audit and AI quality workspaces; explain SLA and scenario economics. External integrations require trusted configured endpoints and operator consent. Never use real customer data in public demo.
 
 ## Deployment acceptance
-On Render use start command streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT. Set operator password securely; use persistent storage for FDE_DB where available. Verify deployed commit, restart persistence, all twelve screens, and record screenshots and errors. Separate API service does not share SQLite automatically. Live acceptance remains unverified.
+For the public recruiter sandbox, follow [hosted-demo.md](hosted-demo.md): the public mode is credential-free, session-local, synthetic and deliberately disposable. Verify the real URL, deployed commit, navigation, mock receipts and independent session isolation before claiming hosted acceptance. Do not use production customer data or configure live providers for this public sandbox. For a separate private local pilot, follow the [runbook](runbook.md) and validate durability separately; an optional shared password is not individual identity. Separate API services cannot share SQLite automatically. Live acceptance remains unverified.
 
 ## Technical defense
 - Worker recovery: opt-in async shadow inference uses transactional enqueue, lease fencing and bounded retry. A replaced worker's computation cannot overwrite the persisted prediction. No exactly-once computation or external delivery claim.

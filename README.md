@@ -9,9 +9,24 @@ Relay turns a fictional customer's support process into a working application: i
 
 > **Scope:** Synthetic customer engagement; local single-organization demonstration. No production customer deployment or realized ROI is claimed.
 
-## Recruiters: FDE delivery portfolio
+## Hiring: Sushant Gandhi
 
-**Sushant Gandhi — Forward Deployed Engineering portfolio.** Four end-to-end customer problem cases, each with a demonstrated solution and inspectable engineering evidence. [Five-minute recruiter brief](docs/recruiter-brief.md) · [GitHub Projects](https://github.com/401kAlternate/fde/projects) · [Latest CI](https://github.com/401kAlternate/fde/actions/workflows/ci.yml).
+**Target roles:** Associate / Junior Forward Deployed Engineer, Applied AI Engineer, AI Solutions Engineer (India or remote from India; open to relocation across India).
+
+MCA graduate with a customer-operations and marketing automation background, transitioning into FDE through AI-assisted engineering. Relay demonstrates how a customer requirement becomes an implementation, an acceptance test, a deployment decision and a handover.
+
+**Recruiters:** [Email Sushant](mailto:sushantgandhi18k@gmail.com) · [GitHub profile](https://github.com/401kAlternate) · [One-page hiring review](docs/hiring-review.md)
+
+| Your time | Best next step |
+|---|---|
+| 60 seconds | [Read the recorded four-case evidence](docs/recruiter-evidence.md) — no install, account, or live demo required |
+| 5 minutes | [Read the recruiter brief](docs/recruiter-brief.md) — customer problems, decisions, and verified results |
+| 15 minutes | [Use the hands-on interview rubric](docs/hiring-review.md#15-minute-working-session) — practical assessment, not a résumé checklist |
+| Engineering review | [Run all four cases](#reproduce-all-four-customer-cases) · [Verified CI release](https://github.com/401kAlternate/fde/actions/runs/50790677644) · [Architecture](#architecture) |
+
+## Four customer scenarios, four verified engineering deliverables
+
+**4/4 case exercises passed on December 22, 2026.** The AI quality gate itself failed, so production promotion remains blocked. [Inspect the actual rerun](docs/recruiter-evidence.md).
 
 | Customer problem | FDE deliverable | Verified synthetic/local evidence |
 |---|---|---|
@@ -22,7 +37,20 @@ Relay turns a fictional customer's support process into a working application: i
 
 All case study customers and datasets are synthetic. Production readiness is distinct from implementation and test completion. Read the decisions and reproducible evidence, not simply the features.
 
-## Try it in five minutes
+## Reproduce all four customer cases
+
+For a terminal-only assessment (no Streamlit, Docker, API key, or cloud account required):
+
+```sh
+git clone https://github.com/401kAlternate/fde.git
+cd fde
+python -m pip install -r requirements-api.txt
+python recruiter_check.py
+```
+
+The single command executes the support acceptance flow, 1,000-row migration, 100-case CRM fault drill, and paired AI release decision. It exits nonzero for an engineering failure; a justified AI HOLD is reported separately. Use `--format json` for machine-readable results. [Latest recorded execution](docs/recruiter-evidence.md) · [Runner source](recruiter_check.py) · [Runner tests](tests/test_recruiter_check.py).
+
+## Interactive application walkthrough
 
 **Hosted recruiter sandbox:** [Public demo deployment and five-minute walkthrough](docs/hosted-demo.md). Render source is included; a verified live URL is not yet recorded here. Public mode uses an independent temporary workspace for each session, preset sample data and mock notification/CRM receivers; no live credentials or customer data. The local launch options below also work without paid accounts.
 
@@ -121,7 +149,7 @@ python worker_benchmark.py --cases 1000 --workers 4
 - **[FDE Project 003 — CRM integration outage recovery](docs/case-003-crm-recovery.md):** durable attempt ledger, operator reconciliation, bounded retries and 100-case real loopback HTTP fault drill.
 - **[FDE Project 002 — Retry-safe backlog migration](docs/case-002-backlog-migration.md):** deployable local CSV import, dry-run validation, scoped API, reconciliation and 1,000-record synthetic cutover evidence.
 - **[Relay FDE Wiki](docs/wiki/Home.md):** 17 linked pages for users, engineers, contributors and hiring teams. [Native Wiki publishing instructions](docs/wiki-publishing.md).
-- **Recruiters:** [Five-minute recruiter brief](docs/recruiter-brief.md) and [interview demonstration](docs/interview-release.md).
+- **Recruiters:** [Hiring review](docs/hiring-review.md), [actual execution snapshot](docs/recruiter-evidence.md), [five-minute recruiter brief](docs/recruiter-brief.md) and [interview demonstration](docs/interview-release.md).
 - **Operators:** [Getting started](docs/getting-started.md), [hosted sandbox](docs/hosted-demo.md) and [runbook](docs/runbook.md).
 - **Engineers:** `customer_app.py` (UI), `api.py` (REST), `lifecycle.py` (workflow), `storage.py` (migrations), `job_queue.py` / `shadow_worker.py` (durable shadow inference), `delivery.py` / `crm_sync.py` (integration adapters), `fixtures/` (synthetic labeled data), `tests/` (regressions).
 - **Reviewers:** [Scaling roadmap](docs/scaling-roadmap.md), [quality decisions](docs/shadow-classifier.md), [production boundary](#production-readiness-and-limitations).
