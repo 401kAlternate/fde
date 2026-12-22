@@ -30,6 +30,10 @@ Each case is an independent synthetic customer scenario with real software and t
 4. Show the [capacity report](capacity-benchmark.md) and [worker recovery](background-worker.md): 10,000 local synthetic case lifecycles via 30,000 loopback HTTP requests, p95 90.8 ms; four local worker processes drained 1,000 jobs with no dead jobs.
 5. Explain the [retry-safe intake contract](intake-retries.md): why the integration must preserve a request identifier across retries and why retry receipts and jobs must commit atomically.
 
+## Live coding assessment
+
+[Customer SLA-change lab](interview-lab.md): execute a six-case 24-hour versus 8-hour policy comparison, demonstrate repeat-safe escalation, then ask the candidate to implement an optional warning policy. No credentials, account or dependencies needed with Python 3.12. The extension is intentionally left to the candidate, not claimed as completed interview performance.
+
 ## Engineering evidence and decision
 
 - [116-test CI, December 22](https://github.com/401kAlternate/fde/actions/runs/51006509144) verified 116 automated tests, all four recruiter cases, and the Docker full-stack smoke on PR #19 head `edae8f5`; merged to main. [Public browser smoke check](hosted-demo.md#open-the-public-application) is separately documented.

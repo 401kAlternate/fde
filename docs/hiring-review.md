@@ -43,6 +43,10 @@ Rate each of the five dimensions from 0 (not demonstrated) to 2 (explains and de
 | AI and deployment judgment | Separates model accuracy from operational risk and shows a release decision |
 | Communication and ownership | Clearly states contributions, AI assistance, assumptions, and limitations |
 
+## Optional 30-minute technical working session
+
+Use the [customer SLA change lab](interview-lab.md) for a deeper evaluation: run the deterministic six-case rehearsal, implement a small read-only warning policy, run the disclosed acceptance checker and discuss rollout. This assesses a candidate's own code and communication; the optional extension has not been pre-solved or performed by Sushant. The baseline rehearsal itself is fully implemented and tested.
+
 ## Practical evaluation command
 
 ```sh

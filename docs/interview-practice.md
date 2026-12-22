@@ -12,6 +12,10 @@ Explain the support backlog hypothesis, configure a synthetic pilot, submit a ti
 6. What did you personally build? Describe actual contribution and AI-assisted development honestly.
 7. What is your go/no-go? Controlled synthetic demo yes; production no until accuracy, security and live acceptance pass.
 
+## Practical coding rehearsal
+
+Start with [the live SLA-change lab](interview-lab.md) and run `python interview_lab.py`. Explain pre/post metrics, historical threshold preservation, and the difference between a what-if and a customer contract. Then take a local branch, implement the optional warning policy without assistance, and run `python interview_lab.py --check-warning` against your own change. The unmodified repository intentionally returns 2 for this optional assessment; its normal regression suite remains green. Ask a hiring manager to assess your independent contribution and handover.
+
 ## Evidence
 29 tests and 100-case local benchmark: https://github.com/401kAlternate/fde/actions/runs/49529990930
 Case report: case-001-customer-deployment.md
